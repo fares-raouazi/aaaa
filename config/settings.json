@@ -46,20 +46,20 @@
         },
         "0C4B2B1A-22A4-56D5-65C6-02952AB76451": {
             "config-debug": {
-              "additionalDependencies": [],
+                "additionalDependencies": [],
                 "additionalIncludeDirectories": [],
                 "additionalLibraryDirectories": [],
                 "preprocessorDefinitions": []
             },
             "config-release": {
-              "additionalDependencies": [],
+                "additionalDependencies": [],
                 "additionalIncludeDirectories": [],
                 "additionalLibraryDirectories": [],
                 "preprocessorDefinitions": []
             },
-          "dependencies": [
-            "5C753899-1F35-14FA-26CA-082F0EF16B88"
-          ],
+            "dependencies": [
+                "5C753899-1F35-14FA-26CA-082F0EF16B88"
+            ],
             "dependents": [],
             "name": "cpu-render",
             "property-lib": true,
@@ -69,22 +69,22 @@
         },
         "596905F3-7954-539E-092B-3637352D186B": {
             "config-debug": {
-              "additionalDependencies": [],
-              "additionalIncludeDirectories": [],
+                "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
                 "additionalLibraryDirectories": [],
                 "preprocessorDefinitions": []
             },
             "config-release": {
-              "additionalDependencies": [],
-              "additionalIncludeDirectories": [],
+                "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
                 "additionalLibraryDirectories": [],
                 "preprocessorDefinitions": []
             },
-          "dependencies": [
-            "6E191C95-3107-0CAD-04B5-39E04807444A"
-          ],
+            "dependencies": [
+                "6E191C95-3107-0CAD-04B5-39E04807444A"
+            ],
             "dependents": [],
-            "name": "Flipper",
+            "name": "AnimalJam",
             "property-lib": false,
             "property-pch": true,
             "property-vcpkg": false,
@@ -92,15 +92,15 @@
         },
         "5C753899-1F35-14FA-26CA-082F0EF16B88": {
             "config-debug": {
-              "additionalDependencies": [],
+                "additionalDependencies": [],
                 "additionalIncludeDirectories": [],
-              "additionalLibraryDirectories": [],
+                "additionalLibraryDirectories": [],
                 "preprocessorDefinitions": []
             },
             "config-release": {
-              "additionalDependencies": [],
+                "additionalDependencies": [],
                 "additionalIncludeDirectories": [],
-              "additionalLibraryDirectories": [],
+                "additionalLibraryDirectories": [],
                 "preprocessorDefinitions": []
             },
             "dependencies": [],
@@ -155,21 +155,21 @@
         },
         "6E191C95-3107-0CAD-04B5-39E04807444A": {
             "config-debug": {
-              "additionalDependencies": [],
+                "additionalDependencies": [],
                 "additionalIncludeDirectories": [],
                 "additionalLibraryDirectories": [],
                 "preprocessorDefinitions": []
             },
             "config-release": {
-              "additionalDependencies": [],
+                "additionalDependencies": [],
                 "additionalIncludeDirectories": [],
                 "additionalLibraryDirectories": [],
                 "preprocessorDefinitions": []
             },
-          "dependencies": [
-            "5C753899-1F35-14FA-26CA-082F0EF16B88",
-            "0C4B2B1A-22A4-56D5-65C6-02952AB76451"
-          ],
+            "dependencies": [
+                "5C753899-1F35-14FA-26CA-082F0EF16B88",
+                "0C4B2B1A-22A4-56D5-65C6-02952AB76451"
+            ],
             "dependents": [],
             "name": "cpu-engine",
             "property-lib": true,
@@ -179,10 +179,10 @@
         }
     },
     "projects_name_to_guid": {
-        "Flipper": "596905F3-7954-539E-092B-3637352D186B",
+        "AnimalJam": "596905F3-7954-539E-092B-3637352D186B",
         "LightEngine": "621806D6-0FB9-07AA-403D-6CBF7E3A77B7",
         "Sample": "09F135FD-31AB-291C-0589-61750DCD4D5E",
-        "cpu-core":   "5C753899-1F35-14FA-26CA-082F0EF16B88",
+        "cpu-core": "5C753899-1F35-14FA-26CA-082F0EF16B88",
         "cpu-engine": "6E191C95-3107-0CAD-04B5-39E04807444A",
         "cpu-render": "0C4B2B1A-22A4-56D5-65C6-02952AB76451"
     },
