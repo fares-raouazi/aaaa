@@ -1,0 +1,98 @@
+{
+    "projects": {
+        "423E2F71-755D-087C-3828-66F9763A35C6": {
+            "config-debug": {
+                "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "config-release": {
+                "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "dependencies": ["424B5763-0C7E-007A-5952-245426DC0809", "42597F55-239E-7877-7A7C-61AF577E5A4C"],
+            "dependents": [],
+            "name": "cpu-engine",
+            "property-lib": false,
+            "property-pch": false,
+            "property-vcpkg": false,
+            "property-window": false
+        },
+        "424B5763-0C7E-007A-5952-245426DC0809": {
+            "config-debug": {
+                "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "config-release": {
+                "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "dependencies": [],
+            "dependents": [],
+            "name": "cpu-core",
+            "property-lib": false,
+            "property-pch": false,
+            "property-vcpkg": false,
+            "property-window": false
+        },
+        "42597F55-239E-7877-7A7C-61AF577E5A4C": {
+            "config-debug": {
+                "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "config-release": {
+                "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "dependencies": ["424B5763-0C7E-007A-5952-245426DC0809"],
+            "dependents": [],
+            "name": "cpu-render",
+            "property-lib": false,
+            "property-pch": false,
+            "property-vcpkg": false,
+            "property-window": false
+        },
+        "54782E0C-71CA-2253-15DD-027E22D11B67": {
+            "config-debug": {
+                "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "config-release": {
+                "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "dependencies": ["424B5763-0C7E-007A-5952-245426DC0809", "423E2F71-755D-087C-3828-66F9763A35C6", "42597F55-239E-7877-7A7C-61AF577E5A4C"],
+            "dependents": [],
+            "name": "Game",
+            "property-lib": false,
+            "property-pch": true,
+            "property-vcpkg": false,
+            "property-window": true
+        }
+    },
+    "projects_name_to_guid": {
+        "Game": "54782E0C-71CA-2253-15DD-027E22D11B67",
+        "cpu-core": "424B5763-0C7E-007A-5952-245426DC0809",
+        "cpu-engine": "423E2F71-755D-087C-3828-66F9763A35C6",
+        "cpu-render": "42597F55-239E-7877-7A7C-61AF577E5A4C"
+    },
+    "solution_guid": "41985229-0E7C-4E9F-314C-58B20A2B7CF1",
+    "solution_name": "s1p3-Fares-Ethan",
+    "startup_project": "",
+    "version": "2.0"
+}
