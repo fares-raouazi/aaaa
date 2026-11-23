@@ -125,9 +125,6 @@ void cpu_engine::Run()
 	for ( int i=0 ; i<m_threadCount ; i++ )
 		m_threads[i].Run();
 
-	// FSM
-	cpu_fsm_base::Initialize();
-
 	// Reset
 	cpuTime.Reset();
 	cpuInput.Reset();
@@ -169,9 +166,6 @@ void cpu_engine::Run()
 	m_particlePhysicsJobs.clear();
 	m_particleSpaceJobs.clear();
 	m_particleRenderJobs.clear();
-
-	// FSM
-	cpu_fsm_base::Uninitialize();
 
 	// Managers
 	Update_Purge();
@@ -513,21 +507,24 @@ void cpu_engine::Update_FSM()
 	for ( int i=0 ; i<m_fsmManager.count ; i++ )
 	{
 		cpu_fsm_base* pFSM = m_fsmManager[i];
-		pFSM->UpdatePreGlobal();
+		if ( pFSM->IsActive() )
+			pFSM->UpdatePreGlobal();
 	}
 
 	// Current
 	for ( int i=0 ; i<m_fsmManager.count ; i++ )
 	{
 		cpu_fsm_base* pFSM = m_fsmManager[i];
-		pFSM->Update();
+		if ( pFSM->IsActive() )
+			pFSM->Update();
 	}
 
 	// Post Global
 	for ( int i=0 ; i<m_fsmManager.count ; i++ )
 	{
 		cpu_fsm_base* pFSM = m_fsmManager[i];
-		pFSM->UpdatePostGlobal();
+		if ( pFSM->IsActive() )
+			pFSM->UpdatePostGlobal();
 	}
 }
 

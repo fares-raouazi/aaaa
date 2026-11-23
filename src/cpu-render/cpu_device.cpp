@@ -460,29 +460,6 @@ void cpu_device::DrawWireframeMesh(cpu_mesh* pMesh, FXMMATRIX matrix, cpu_tile* 
 	}
 }
 
-void cpu_device::DrawWire(int x0, int y0, float z0, int x1, int y1, float z1, XMFLOAT3& color)
-{
-	cpu_rt& rt = *GetRT();
-	XMMATRIX matViewProj = XMLoadFloat4x4(&m_pCamera->matViewProj);
-
-	XMVECTOR p0 = XMVectorSet((float)x0, (float)y0, z0, 1.0f);
-	XMVECTOR p1 = XMVectorSet((float)x1, (float)y1, z1, 1.0f);
-
-	XMFLOAT4 a, b;
-	XMStoreFloat4(&a, XMVector4Transform(p0, matViewProj));
-	XMStoreFloat4(&b, XMVector4Transform(p1, matViewProj));
-	if ( WireframeClipLineNearPlane(a, b)==false )
-		return;
-
-	XMFLOAT3 sa, sb;
-	if ( WireframeClipToScreen(a, rt.widthHalf, rt.heightHalf, sa)==false )
-		return;
-	if ( WireframeClipToScreen(b, rt.widthHalf, rt.heightHalf, sb)==false )
-		return;
-
-	DrawLine((int)sa.x, (int)sa.y, sa.z, (int)sb.x, (int)sb.y, sb.z, color);
-}
-
 void cpu_device::DrawText(cpu_font* pFont, cstr text, int x, int y, int align, XMFLOAT3* pTint)
 {
 	if ( pFont==nullptr || pFont->bgra.size()==0 || text==nullptr )
@@ -791,20 +768,26 @@ void cpu_device::DrawTriangle(cpu_draw& draw)
 	if ( minX>=maxX || minY>=maxY )
 		return;
 
-	const float a12 = y1 - y2;
-	const float b12 = x2 - x1;
-	const float a23 = y2 - y3;
-	const float b23 = x3 - x2;
-	const float a31 = y3 - y1;
-	const float b31 = x1 - x3;
-	const float area = std::fma(a12, x3 - x1, b12 * (y3 - y1));
-	if ( area==0.0f )
+	float a12 = y1 - y2;
+	float b12 = x2 - x1;
+	float c12 = x1 * y2 - x2 * y1;
+	float a23 = y2 - y3;
+	float b23 = x3 - x2;
+	float c23 = x2 * y3 - x3 * y2;
+	float a31 = y3 - y1;
+	float b31 = x1 - x3;
+	float c31 = x3 * y1 - x1 * y3;
+	float area = a12 * x3 + b12 * y3 + c12;
+	if ( fabsf(area)<CPU_EPSILON )
 		return;
 
 	float invArea = 1.0f / area;
 	bool areaPositive = area>0.0f;
 	float startX = (float)minX + 0.5f;
 	float startY = (float)minY + 0.5f;
+	float e12_row = a12 * startX + b12 * startY + c12;
+	float e23_row = a23 * startX + b23 * startY + c23;
+	float e31_row = a31 * startX + b31 * startY + c31;
 	const float dE12dx = a12;
 	const float dE12dy = b12;
 	const float dE23dx = a23;
@@ -820,10 +803,9 @@ void cpu_device::DrawTriangle(cpu_draw& draw)
 	io.pMaterial = draw.pMaterial;
 	for ( int y=minY ; y<maxY ; ++y )
 	{
-		const float py = (float)y + 0.5f;
-		float e12 = std::fma(a12, startX - x1, b12 * (py - y1));
-		float e23 = std::fma(a23, startX - x2, b23 * (py - y2));
-		float e31 = std::fma(a31, startX - x3, b31 * (py - y3));
+		float e12 = e12_row;
+		float e23 = e23_row;
+		float e31 = e31_row;
 		for ( int x=minX ; x<maxX ; ++x )
 		{
 			if ( areaPositive )
@@ -850,7 +832,7 @@ void cpu_device::DrawTriangle(cpu_draw& draw)
 			float w0 = e23 * invArea;
 			float w1 = e31 * invArea;
 			float w2 = e12 * invArea;
-			float z = std::fma(w1, z2-z1, std::fma(w2, z3-z1, z1));
+			float z = z1*w0 + z2*w1 + z3*w2;
 			if ( z<CPU_EPSILON )
 			{
 				e12 += dE12dx;
@@ -953,6 +935,10 @@ void cpu_device::DrawTriangle(cpu_draw& draw)
 			e23 += dE23dx;
 			e31 += dE31dx;
 		}
+
+		e12_row += dE12dy;
+		e23_row += dE23dy;
+		e31_row += dE31dy;
 	}
 
 	// Stats

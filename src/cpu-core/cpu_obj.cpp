@@ -66,9 +66,9 @@ namespace cpu_obj
 		byte* file = cpu::LoadFile(path, size);
 		if ( file==nullptr )
 			return false;
-		bool result = Load(file, size, pMesh);
-		delete [] file;
-		return result;
+		if ( Load(file, size, pMesh)==false )
+			return false;
+		return true;
 	}
 
 	bool Load(byte* file, int size, cpu_mesh* pMesh)
@@ -82,7 +82,7 @@ namespace cpu_obj
 
 		bool missingNormals = false;
 		int offset = 0;
-		while ( offset<size )
+		while ( true )
 		{
 			std::string line = GetLine(file, offset, size);
 			if ( line.empty() )
@@ -244,17 +244,19 @@ namespace cpu_obj
 
 	std::string GetLine(byte* stream, int& offset, int size)
 	{
-		int startOffset = offset;
 		std::string output = "";
 		while ( offset<size )
 		{
 			char c = (char)stream[offset];
 			if ( c=='\n' || c=='\r' || offset+1>=size )
 			{
-				int len = offset - startOffset;
+				int len = (int)((ui64)offset - (ui64)stream);
 				if ( c!='\n' && c!='\r' )
 					len++;
-				output.assign((cstr)stream+startOffset, (size_t)len);
+				char* line = new char[len+1];
+				memcpy(line, stream, len);
+				line[len] = 0;
+				output = line;
 				offset += c=='\r' ? 2 : 1;
 				break;
 			}

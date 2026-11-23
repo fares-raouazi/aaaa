@@ -6,63 +6,26 @@ public:
 	friend cpu_engine;
 
 public:
-	struct _RELEASE
-	{
-		using ReleaseFn = void(*)(void*);
-		ReleaseFn func;
-		void* pInst;
-	};
-
-public:
+	int state;
 	float preGlobalTotalTime;
 	float postGlobalTotalTime;
 	float totalTime;
-	cpu_fsm_base* pParent;
 
 protected:
+	int pending;
 	void* pPendingParam;
-	inline static std::list<_RELEASE>* pReleaseItems = nullptr;
 
 public:
 	cpu_fsm_base();
 	virtual ~cpu_fsm_base();
 
-	static void Initialize();
-	static void Uninitialize();
-	static void Free();
-
-	template <typename S>
-	static S** StaticGetStateInstance() { static S* pInstance = nullptr; return &pInstance; }
-
-	template <typename S>
-	S* GetStateInstance();
-
-	bool IsRunning();
+	void ToState(int to, void* pParam = nullptr);
 
 protected:
 	virtual void Update() = 0;
 	virtual void UpdatePreGlobal() = 0;
 	virtual void UpdatePostGlobal() = 0;
 };
-
-template <typename S>
-S* cpu_fsm_base::GetStateInstance()
-{
-	S** ppInst = StaticGetStateInstance<S>();
-	if ( *ppInst==nullptr )
-	{
-		*ppInst = new S;
-		_RELEASE obj;
-		obj.func = +[](void* s)
-			{
-				delete static_cast<S*>(s);
-				*StaticGetStateInstance<S>() = nullptr;
-			};
-		obj.pInst = (void*)*ppInst;
-		pReleaseItems->push_back(obj);
-	}
-	return *ppInst;
-}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -78,42 +41,26 @@ private:
 		using ExecuteFn = void(*)(void* self, T& cur);
 		using ExitFn = void(*)(void* self, T& cur, int to);
 
-		void* self;
-		EnterFn enter;
-		ExecuteFn execute;
-		ExitFn exit;
-		int id;
+		void* self = nullptr;
+		EnterFn enter = nullptr;
+		ExecuteFn execute = nullptr;
+		ExitFn exit = nullptr;
 		std::string name;
-
-		_cpu_handle() { Clear(); }
-		void Clear()
-		{
-			self = nullptr;
-			enter = nullptr;
-			execute = nullptr;
-			exit = nullptr;
-			id = -1;
-			name = "";
-		}
 	};
 
 private:
 	T* pReceiver;
 	_cpu_handle preGlobalState;
 	_cpu_handle postGlobalState;
-	std::unordered_map<std::type_index, _cpu_handle> states;
-	_cpu_handle* pState;
-	_cpu_handle* pPendingState;
+	std::vector<_cpu_handle> states;
 
 public:
 	cpu_fsm(T* pRcv)
 	{
 		pReceiver = pRcv;
-		pState = nullptr;
-		pPendingState = nullptr;
+		preGlobalState.name = "";
+		postGlobalState.name = "";
 	}
-
-	void Clear();
 
 	template <typename S>
 	void SetPreGlobal();
@@ -124,21 +71,9 @@ public:
 	template <typename S>
 	void Add(cstr name = nullptr);
 
-	std::string GetCurrentStateName();
-
-	template <typename S>
-	bool IsCurrentState();
-
-	template <typename S>
-	int GetStateID();
-
-	template <typename S>
-	void ToState(void* pParam = nullptr);
+	std::string GetName();
 
 protected:
-	template <typename S>
-	_cpu_handle* GetState();
-
 	template<typename S>
 	static void Enter(void* self, T& cur, int from, void* pParam)
 	{
@@ -163,23 +98,14 @@ protected:
 };
 
 template <typename T>
-void cpu_fsm<T>::Clear()
-{
-	pState = nullptr;
-	pPendingState = nullptr;
-	preGlobalState.clear();
-	postGlobalState.clear();
-	states.clear();
-}
-
-template <typename T>
 template <typename S>
 void cpu_fsm<T>::SetPreGlobal()
 {
 	if ( preGlobalState.self )
 		return;
 
-	preGlobalState.self = GetStateInstance<S>();
+	static S state;
+	preGlobalState.self = &state;
 	preGlobalState.enter = &Enter<S>;
 	preGlobalState.execute = &Execute<S>;
 	preGlobalState.exit = &Exit<S>;
@@ -192,7 +118,8 @@ void cpu_fsm<T>::SetPostGlobal()
 	if ( postGlobalState.self )
 		return;
 
-	postGlobalState.self = GetStateInstance<S>();
+	static S state;
+	postGlobalState.self = &state;
 	postGlobalState.enter = &Enter<S>;
 	postGlobalState.execute = &Execute<S>;
 	postGlobalState.exit = &Exit<S>;
@@ -202,111 +129,73 @@ template <typename T>
 template <typename S>
 void cpu_fsm<T>::Add(cstr name)
 {
+	static S state;
+
 	_cpu_handle handle;
-	handle.self = GetStateInstance<S>();
+	handle.self = &state;
 	handle.enter = &Enter<S>;
 	handle.execute = &Execute<S>;
 	handle.exit = &Exit<S>;
-	handle.id = (int)states.size();
-	if ( name )
-		handle.name = name;
-	std::type_index id = typeid(S);
-	states.insert(std::make_pair(id, handle));
+	handle.name = name ? name : "";
+
+	int id = (int)states.size();
+	if ( CPU_ID(S)==-1 )
+		CPU_ID(S) = id;
+
+	states.push_back(handle);
+
+	assert( CPU_ID(S)==(int)states.size()-1 );
 }
 
 template <typename T>
-std::string cpu_fsm<T>::GetCurrentStateName()
+std::string cpu_fsm<T>::GetName()
 {
-	if ( pState==nullptr )
+	if ( state<0 || state>=(int)states.size() )
 		return "";
-	return pState->name;
-}
-
-template <typename T>
-template <typename S>
-bool cpu_fsm<T>::IsCurrentState()
-{
-	_cpu_handle* pStateHandle = GetState<S>();
-	if ( pStateHandle==nullptr )
-		return false;
-	return pStateHandle==pState;
-}
-
-template <typename T>
-template <typename S>
-int cpu_fsm<T>::GetStateID()
-{
-	_cpu_handle* pStateHandle = GetState<S>();
-	if ( pStateHandle==nullptr )
-		return -1;
-	return pStateHandle->id;
-}
-
-template <typename T>
-template <typename S>
-void cpu_fsm<T>::ToState(void* pParam)
-{
-	_cpu_handle* pNewState = GetState<S>();
-	if ( pNewState==nullptr )
-		return;
-	pPendingState = pNewState;
-	pPendingParam = pParam;
-}
-
-template <typename T>
-template <typename S>
-cpu_fsm<T>::_cpu_handle* cpu_fsm<T>::GetState()
-{
-	auto it = states.find(typeid(S));
-	if ( it==states.end() )
-		return nullptr;
-	return &it->second;
+	return states[state].name;
 }
 
 template <typename T>
 void cpu_fsm<T>::Update()
 {
-	if ( IsRunning()==false )
-		return;
-
 	float dt = cpuTime.delta;
 	totalTime += dt;
 	
-	if ( pPendingState!=pState )
+	if ( pending!=state )
 	{
-		_cpu_handle* pFrom = pState;
-		_cpu_handle* pTo = pPendingState;
+		int from = state;
+		int to = pending;
 		void* pParam = pPendingParam;
 	
-		if ( pFrom )
+		if ( from!=-1 )
 		{
-			if ( pFrom->exit )
-				pFrom->exit(pFrom->self, *pReceiver, pTo ? pTo->id : -1);
+			_cpu_handle& handle = states[from];
+			if ( handle.exit )
+				handle.exit(handle.self, *pReceiver, to);
 		}
 
-		pState = pTo;
+		state = to;
 	
-		if ( pTo )
+		if ( to!=-1 )
  		{
 			totalTime = 0.0f;
-			if ( pTo->enter )
-				pTo->enter(pTo->self, *pReceiver, pFrom ? pFrom->id : -1, pParam);
+			_cpu_handle& handle = states[to];
+			if ( handle.enter )
+				handle.enter(handle.self, *pReceiver, from, pParam);
 		}
 	}
 	
-	if ( pState )
+	if ( state!=-1 )
 	{
-		if ( pState->execute )
-			pState->execute(pState->self, *pReceiver);
+		_cpu_handle& handle = states[state];
+		if ( handle.execute )
+			handle.execute(handle.self, *pReceiver);
 	}
 }
 
 template <typename T>
 void cpu_fsm<T>::UpdatePreGlobal()
 {
-	if ( IsRunning()==false )
-		return;
-
 	float dt = cpuTime.delta;
 	preGlobalTotalTime += dt;
 	if ( preGlobalState.execute )
@@ -316,9 +205,6 @@ void cpu_fsm<T>::UpdatePreGlobal()
 template <typename T>
 void cpu_fsm<T>::UpdatePostGlobal()
 {
-	if ( IsRunning()==false )
-		return;
-
 	float dt = cpuTime.delta;
 	postGlobalTotalTime += dt;
 	if ( postGlobalState.execute )

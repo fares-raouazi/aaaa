@@ -1,10 +1,31 @@
 {
     "projects": {
-        "423E2F71-755D-087C-3828-66F9763A35C6": {
+        "09F135FD-31AB-291C-0589-61750DCD4D5E": {
             "config-debug": {
-                "additionalDependencies": [],
-                "additionalIncludeDirectories": [],
-                "additionalLibraryDirectories": [],
+                "additionalDependencies": [
+                    "SDL3-static.lib",
+                    "version.lib",
+                    "imm32.lib",
+                    "cfgmgr32.lib",
+                    "setupapi.lib",
+                    "winmm.lib",
+                    "gdi32.lib",
+                    "user32.lib",
+                    "shell32.lib",
+                    "ole32.lib",
+                    "oleaut32.lib",
+                    "advapi32.lib",
+                    "SDL3_ttf-static.lib",
+                    "usp10.lib",
+                    "rpcrt4.lib"
+                ],
+                "additionalIncludeDirectories": [
+                    "$(SolutionDir)../lib/SDL3/include",
+                    "$(SolutionDir)../lib/SDL3/include/TTF"
+                ],
+                "additionalLibraryDirectories": [
+                    "$(SolutionDir)../lib/SDL3/lib/x64"
+                ],
                 "preprocessorDefinitions": []
             },
             "config-release": {
@@ -13,19 +34,109 @@
                 "additionalLibraryDirectories": [],
                 "preprocessorDefinitions": []
             },
-            "dependencies": ["424B5763-0C7E-007A-5952-245426DC0809", "42597F55-239E-7877-7A7C-61AF577E5A4C"],
+            "dependencies": [
+                "621806D6-0FB9-07AA-403D-6CBF7E3A77B7"
+            ],
             "dependents": [],
-            "name": "cpu-engine",
+            "name": "Sample",
             "property-lib": false,
             "property-pch": false,
             "property-vcpkg": false,
             "property-window": false
         },
-        "424B5763-0C7E-007A-5952-245426DC0809": {
+        "0C4B2B1A-22A4-56D5-65C6-02952AB76451": {
             "config-debug": {
-                "additionalDependencies": [],
+              "additionalDependencies": [],
                 "additionalIncludeDirectories": [],
                 "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "config-release": {
+              "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+          "dependencies": [
+            "5C753899-1F35-14FA-26CA-082F0EF16B88"
+          ],
+            "dependents": [],
+            "name": "cpu-render",
+            "property-lib": true,
+            "property-pch": true,
+            "property-vcpkg": false,
+            "property-window": false
+        },
+        "596905F3-7954-539E-092B-3637352D186B": {
+            "config-debug": {
+              "additionalDependencies": [],
+              "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "config-release": {
+              "additionalDependencies": [],
+              "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+          "dependencies": [
+            "6E191C95-3107-0CAD-04B5-39E04807444A"
+          ],
+            "dependents": [],
+            "name": "Flipper",
+            "property-lib": false,
+            "property-pch": true,
+            "property-vcpkg": false,
+            "property-window": true
+        },
+        "5C753899-1F35-14FA-26CA-082F0EF16B88": {
+            "config-debug": {
+              "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+              "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "config-release": {
+              "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+              "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "dependencies": [],
+            "dependents": [],
+            "name": "cpu-core",
+            "property-lib": true,
+            "property-pch": true,
+            "property-vcpkg": false,
+            "property-window": false
+        },
+        "621806D6-0FB9-07AA-403D-6CBF7E3A77B7": {
+            "config-debug": {
+                "additionalDependencies": [
+                    "SDL3-static.lib",
+                    "version.lib",
+                    "imm32.lib",
+                    "cfgmgr32.lib",
+                    "setupapi.lib",
+                    "winmm.lib",
+                    "gdi32.lib",
+                    "user32.lib",
+                    "shell32.lib",
+                    "ole32.lib",
+                    "oleaut32.lib",
+                    "advapi32.lib",
+                    "SDL3_ttf-static.lib",
+                    "usp10.lib",
+                    "rpcrt4.lib"
+                ],
+                "additionalIncludeDirectories": [
+                    "$(SolutionDir)../lib/SDL3/include",
+                    "$(SolutionDir)../lib/SDL3/include/TTF"
+                ],
+                "additionalLibraryDirectories": [
+                    "$(SolutionDir)../lib/SDL3/lib/x64"
+                ],
                 "preprocessorDefinitions": []
             },
             "config-release": {
@@ -36,63 +147,47 @@
             },
             "dependencies": [],
             "dependents": [],
-            "name": "cpu-core",
-            "property-lib": false,
+            "name": "LightEngine",
+            "property-lib": true,
             "property-pch": false,
             "property-vcpkg": false,
             "property-window": false
         },
-        "42597F55-239E-7877-7A7C-61AF577E5A4C": {
+        "6E191C95-3107-0CAD-04B5-39E04807444A": {
             "config-debug": {
-                "additionalDependencies": [],
+              "additionalDependencies": [],
                 "additionalIncludeDirectories": [],
                 "additionalLibraryDirectories": [],
                 "preprocessorDefinitions": []
             },
             "config-release": {
-                "additionalDependencies": [],
+              "additionalDependencies": [],
                 "additionalIncludeDirectories": [],
                 "additionalLibraryDirectories": [],
                 "preprocessorDefinitions": []
             },
-            "dependencies": ["424B5763-0C7E-007A-5952-245426DC0809"],
+          "dependencies": [
+            "5C753899-1F35-14FA-26CA-082F0EF16B88",
+            "0C4B2B1A-22A4-56D5-65C6-02952AB76451"
+          ],
             "dependents": [],
-            "name": "cpu-render",
-            "property-lib": false,
-            "property-pch": false,
-            "property-vcpkg": false,
-            "property-window": false
-        },
-        "54782E0C-71CA-2253-15DD-027E22D11B67": {
-            "config-debug": {
-                "additionalDependencies": [],
-                "additionalIncludeDirectories": [],
-                "additionalLibraryDirectories": [],
-                "preprocessorDefinitions": []
-            },
-            "config-release": {
-                "additionalDependencies": [],
-                "additionalIncludeDirectories": [],
-                "additionalLibraryDirectories": [],
-                "preprocessorDefinitions": []
-            },
-            "dependencies": ["424B5763-0C7E-007A-5952-245426DC0809", "423E2F71-755D-087C-3828-66F9763A35C6", "42597F55-239E-7877-7A7C-61AF577E5A4C"],
-            "dependents": [],
-            "name": "Game",
-            "property-lib": false,
+            "name": "cpu-engine",
+            "property-lib": true,
             "property-pch": true,
             "property-vcpkg": false,
-            "property-window": true
+            "property-window": false
         }
     },
     "projects_name_to_guid": {
-        "Game": "54782E0C-71CA-2253-15DD-027E22D11B67",
-        "cpu-core": "424B5763-0C7E-007A-5952-245426DC0809",
-        "cpu-engine": "423E2F71-755D-087C-3828-66F9763A35C6",
-        "cpu-render": "42597F55-239E-7877-7A7C-61AF577E5A4C"
+        "Flipper": "596905F3-7954-539E-092B-3637352D186B",
+        "LightEngine": "621806D6-0FB9-07AA-403D-6CBF7E3A77B7",
+        "Sample": "09F135FD-31AB-291C-0589-61750DCD4D5E",
+        "cpu-core":   "5C753899-1F35-14FA-26CA-082F0EF16B88",
+        "cpu-engine": "6E191C95-3107-0CAD-04B5-39E04807444A",
+        "cpu-render": "0C4B2B1A-22A4-56D5-65C6-02952AB76451"
     },
-    "solution_guid": "41985229-0E7C-4E9F-314C-58B20A2B7CF1",
-    "solution_name": "s1p3-Fares-Ethan",
+    "solution_guid": "09897670-78A6-6932-7C36-769D08BF3B47",
+    "solution_name": "LightEngine",
     "startup_project": "",
     "version": "2.0"
 }
