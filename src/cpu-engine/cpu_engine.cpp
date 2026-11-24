@@ -507,6 +507,9 @@ void cpu_engine::Update_Physics()
                 continue;
             if(entity1->IsColliding(entity2))
                 cpuEngine.m_skyColor = CPU_BLUE;
+            else
+                cpuEngine.m_skyColor = CPU_GREEN;
+
         }
     }
 }

@@ -66,7 +66,7 @@ void cpu_entity::UpdateWorld(cpu_camera* pCamera, int width, int height)
 	if ( pMesh )
 	{
 		// cpu_obb
-		obb = pMesh->aabb;
+ 		obb = pMesh->aabb;
 		obb.Transform(matWorld);
 
 		// cpu_aabb

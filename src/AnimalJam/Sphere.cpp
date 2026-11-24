@@ -14,10 +14,10 @@ Sphere::~Sphere()
 
 void Sphere::CreateSphereEntity()
 {
-    m_sphereMesh.CreateSphere(200);
+    m_sphereMesh.CreateSphere(2,7,15);
 
 
-    m_sphereMaterial.lighting = CPU_LIGHTING_UNLIT;
+    //m_sphereMaterial.lighting = CPU_LIGHTING_UNLIT;
     //m_sphereMaterial.color = { 0.f,1.f,5.f };
 
     m_pEntity = cpuEngine.CreateEntity();
@@ -30,4 +30,5 @@ void Sphere::CreateSphereEntity()
     m_pEntity->pMaterial = &m_sphereMaterial;
 
     //m_pEntity->transform.SetPosition( 0.f,0.f,0.f);
+
 }
