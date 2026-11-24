@@ -18,15 +18,40 @@ void GameScene::OnInitialize()
     circle2->GetEntity()->transform.SetPosition(20,0,20);
     circle1 = new Sphere;
     circle1->CreateSphereEntity();
+    circle1->GetEntity()->transform.SetPosition(0,0,0);
 
     
     XMFLOAT3 pos = circle1->GetEntity()->transform.pos;
-    cpuEngine.GetCamera()->transform.SetPosition(pos.x, pos.y + 5, pos.z - 50);
+    cpuEngine.GetCamera()->transform.SetPosition(pos.x, pos.y - 50, pos.z + 0.1f);
     cpuEngine.GetCamera()->transform.LookAt(pos.x, pos.y, pos.z);
 }
 
 void GameScene::OnUpdate()
 {
+
+    if (cpuInput.IsUp())
+    {
+        circle2->GetEntity()->transform.dir = { 0.f,0.f,-1.f };
+        circle2->GetEntity()->transform.Move(0.1f);
+    }
+
+    if (cpuInput.IsDown())
+    {
+        circle2->GetEntity()->transform.dir = { 0.f,0.f,1.f };
+        circle2->GetEntity()->transform.Move(0.1f);
+    }
+
+    if (cpuInput.IsLeft())
+    {
+        circle2->GetEntity()->transform.dir = { 1.f,0.f,0.f };
+        circle2->GetEntity()->transform.Move(0.1f);
+    }
+
+    if (cpuInput.IsRight())
+    {
+        circle2->GetEntity()->transform.dir = { -1.f,0.f,0.f };
+        circle2->GetEntity()->transform.Move(0.1f);
+    }
 }
 
 void GameScene::OnExit()

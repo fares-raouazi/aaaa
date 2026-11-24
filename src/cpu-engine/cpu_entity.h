@@ -34,6 +34,8 @@ public:
 public:
 	cpu_entity();
 
+    void UpdateCollider();
+
     void SetTag(CollisionTag collision) { collisionType = collision; }
     void SetRigidBody(bool rigid) { rigidBody = rigid; }
 

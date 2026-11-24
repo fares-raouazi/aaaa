@@ -14,7 +14,7 @@ Sphere::~Sphere()
 
 void Sphere::CreateSphereEntity()
 {
-    m_sphereMesh.CreateSphere(2,7,15);
+    m_sphereMesh.CreateSphere(2,12,12);
 
 
     //m_sphereMaterial.lighting = CPU_LIGHTING_UNLIT;

@@ -13,6 +13,11 @@ cpu_entity::cpu_entity()
     rigidBody = false;
 }
 
+void cpu_entity::UpdateCollider()
+{
+    sphere.center = transform.pos;
+}
+
 bool cpu_entity::IsColliding(cpu_entity* other)
 {
     if (collisionType == SPHERE)

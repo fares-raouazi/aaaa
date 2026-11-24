@@ -501,6 +501,7 @@ void cpu_engine::Update_Physics()
 	}
     for (cpu_entity* entity1 : m_entityManager.bornList)
     {
+        entity1->UpdateCollider();
         for (cpu_entity* entity2 : m_entityManager.bornList)
         {
             if (entity2 == entity1)
