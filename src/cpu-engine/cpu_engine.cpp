@@ -388,7 +388,7 @@ cpu_entity* cpu_engine::HitEntity(cpu_hit& hit, cpu_ray& ray)
 		if ( cpu::RayAabb(ray, pEntity->aabb, enter, exit)==false )
 			continue;
 
-		// Si même l'entrée dans l'AABB est déjà plus loin que le meilleur hit, skip
+		// Si mÃªme l'entrÃ©e dans l'AABB est dÃ©jÃ  plus loin que le meilleur hit, skip
 		if ( enter>distResult )
 			continue;
 
@@ -499,6 +499,16 @@ void cpu_engine::Update_Physics()
 
 		pEntity->lifetime += cpuTime.delta;
 	}
+    for (cpu_entity* entity1 : m_entityManager.bornList)
+    {
+        for (cpu_entity* entity2 : m_entityManager.bornList)
+        {
+            if (entity2 == entity1)
+                continue;
+            if(entity1->IsColliding(entity2))
+                cpuEngine.m_skyColor = CPU_BLUE;
+        }
+    }
 }
 
 void cpu_engine::Update_FSM()

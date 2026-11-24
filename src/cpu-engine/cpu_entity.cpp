@@ -9,6 +9,49 @@ cpu_entity::cpu_entity()
 	depth = CPU_DEPTH_READ | CPU_DEPTH_WRITE;
 	visible = true;
 	clipped = false;
+    collisionType = NONE;
+    rigidBody = false;
+}
+
+bool cpu_entity::IsColliding(cpu_entity* other)
+{
+    if (collisionType == SPHERE)
+    {
+        if (other->collisionType == SPHERE)
+        {
+            return IsCollidingSphere(other);
+        }
+        else if (other->collisionType == AABB)
+        {
+            return IsCollidingBoth(other->aabb, sphere);
+        }
+    }
+
+    else if (collisionType == AABB)
+    {
+        if (other->collisionType == SPHERE)
+        {
+            return IsCollidingBoth(aabb, other->sphere);
+        }
+    }
+
+    return false;
+}
+
+bool cpu_entity::IsCollidingSphere(cpu_entity* other)
+{
+    return cpu::SphereSphere(sphere.center, sphere.radius, other->sphere.center, other->sphere.radius);
+}
+
+bool cpu_entity::IsCollidingRay(cpu_ray ray)
+{
+    XMFLOAT3 hit;
+    return cpu::RaySphere(ray, sphere.center, sphere.radius, hit);
+}
+
+bool cpu_entity::IsCollidingBoth(cpu_aabb aabb, cpu_sphere sphere)
+{
+    return cpu::SphereAABB(sphere.center, sphere.radius, aabb);
 }
 
 void cpu_entity::UpdateWorld(cpu_camera* pCamera, int width, int height)
