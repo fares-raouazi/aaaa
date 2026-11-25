@@ -27,8 +27,9 @@ public:
 	byte depth;
 	bool visible;
     float radius;
+    bool gravity = false;
 
-    XMFLOAT3 velocity;
+    XMFLOAT3 velocity = { 0, 0, 0 };
 
     CollisionTag collisionType;
 
@@ -48,6 +49,11 @@ public:
         velocity.y += newV.y;
         velocity.z += newV.z;
     }
+
+    bool GetGravity() const { return gravity; }
+    void SetGravity(bool _new) { gravity = _new; }
+
+    void FixedUpdate();
 
     void SetRadius(float rad) { radius = rad; }
 
