@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "TestScene.h"
 #include "Sphere.h"
+#include "Wall.h"
 
 
 TestScene::TestScene()
@@ -13,6 +14,11 @@ TestScene::~TestScene()
 
 void TestScene::OnInitialize()
 {
+    floorTest = new Wall;
+    floorTest->CreateWallEntity();
+    floorTest->SetLine({0,-10,0}, {0,1,0});
+    floorTest->GetEntity()->transform.SetPosition(0, -10, 0);
+
     circle2 = new Sphere;
     circle2->CreateSphereEntity();
     circle2->GetEntity()->transform.SetPosition(20, 0, 20);

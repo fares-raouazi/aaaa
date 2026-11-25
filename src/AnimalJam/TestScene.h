@@ -2,6 +2,7 @@
 #include "Scene.h"
 
 class Sphere;
+class Wall;
 class TestScene : public Scene
 {
 private:
@@ -9,6 +10,9 @@ private:
     bool m_restart = false;
     Sphere* circle1;
     Sphere* circle2;
+
+    Wall* floorTest;
+
 public:
 
     TestScene();

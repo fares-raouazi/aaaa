@@ -178,7 +178,7 @@ void cpu_mesh::CalculateBoundingVolumes()
 	float fy = std::max(fabsf(aabb.min.y), fabsf(aabb.max.y));
 	float fz = std::max(fabsf(aabb.min.z), fabsf(aabb.max.z));
 	float r2 = fx*fx + fy*fy + fz*fz;
-	//radius = sqrtf(r2);
+	radius = sqrtf(r2);
 
 	obb = aabb;
 }
@@ -466,6 +466,40 @@ void cpu_mesh::CreateSphere(float radius, int stacks, int slices, XMFLOAT3 color
 		}
 	}
 	Optimize();
+}
+
+void cpu_mesh::CreateRectangle(float width, float height, float depth, XMFLOAT3 color)
+{
+    Clear();
+
+    const float w = width;
+    const float h = height;
+    const float d = depth;
+
+    XMFLOAT3 p0 = { -w, -h, -d };
+    XMFLOAT3 p1 = { w, -h, -d };
+    XMFLOAT3 p2 = { w,  h, -d };
+    XMFLOAT3 p3 = { -w,  h, -d };
+    XMFLOAT3 p4 = { -w, -h,  d };
+    XMFLOAT3 p5 = { w, -h,  d };
+    XMFLOAT3 p6 = { w,  h,  d };
+    XMFLOAT3 p7 = { -w,  h,  d };
+
+    XMFLOAT2 tl = { 0.0f, 0.0f };                    // top-left
+    XMFLOAT2 tr = { 1.0f, 0.0f };                    // top-right
+    XMFLOAT2 br = { 1.0f, 1.0f };                    // bottom-right
+    XMFLOAT2 bl = { 0.0f, 1.0f };                    // bottom-left
+
+    vertices.reserve(vertices.size() + 36);
+
+    AddFace(p0, p1, p2, p3, tl, tr, br, bl, color); // -Z
+    AddFace(p4, p7, p6, p5, br, tr, tl, bl, color); // +Z
+    AddFace(p1, p5, p6, p2, tl, tr, br, bl, color); // +X
+    AddFace(p4, p0, p3, p7, tl, tr, br, bl, color); // -X
+    AddFace(p3, p2, p6, p7, tl, tr, br, bl, color); // +Y
+    AddFace(p4, p5, p1, p0, tl, tr, br, bl, color); // -Y
+
+    Optimize();
 }
 
 void cpu_mesh::CreateSpaceship()
