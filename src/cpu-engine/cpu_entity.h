@@ -27,6 +27,9 @@ public:
 	byte depth;
 	bool visible;
     float radius;
+
+    XMFLOAT3 velocity;
+
     CollisionTag collisionType;
 
     bool rigidBody;
@@ -35,6 +38,16 @@ public:
 	cpu_entity();
 
     void UpdateCollider();
+
+    XMFLOAT3 GetVelocity() { return velocity; }
+
+    void SetVelocity(XMFLOAT3 newV) { velocity = newV; }
+
+    void AddVelocity(XMFLOAT3 newV) {
+        velocity.x += newV.x;
+        velocity.y += newV.y;
+        velocity.z += newV.z;
+    }
 
     void SetRadius(float rad) { radius = rad; }
 
