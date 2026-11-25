@@ -54,6 +54,10 @@ void GameScene::OnUpdate()
         circle2->GetEntity()->transform.dir = { -1.f,0.f,0.f };
         circle2->GetEntity()->transform.Move(0.1f);
     }
+
+    if (cpuInput.vi.IsKeyPressed(9)) {
+        circle1->GetEntity()->SetGravity(!circle1->GetEntity()->GetGravity());
+    }
 }
 
 void GameScene::OnExit()
