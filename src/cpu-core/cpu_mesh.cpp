@@ -178,7 +178,7 @@ void cpu_mesh::CalculateBoundingVolumes()
 	float fy = std::max(fabsf(aabb.min.y), fabsf(aabb.max.y));
 	float fz = std::max(fabsf(aabb.min.z), fabsf(aabb.max.z));
 	float r2 = fx*fx + fy*fy + fz*fz;
-	radius = sqrtf(r2);
+	//radius = sqrtf(r2);
 
 	obb = aabb;
 }
@@ -409,7 +409,7 @@ void cpu_mesh::CreateSphere(float radius, int stacks, int slices, XMFLOAT3 color
 	if ( slices<3 ) slices = 3; // minimum pour fermer correctement
 	for ( int i=0 ; i<stacks ; ++i )
 	{
-		// theta0/theta1 délimitent une bande (du haut vers le bas)
+		// theta0/theta1 dÃ©limitent une bande (du haut vers le bas)
 		const float v0 = (float)i / (float)stacks;
 		const float v1 = (float)(i + 1) / (float)stacks;
 		const float theta0 = v0 * XM_PI;
@@ -437,26 +437,26 @@ void cpu_mesh::CreateSphere(float radius, int stacks, int slices, XMFLOAT3 color
 			XMFLOAT2 uv10 = { u0, v1 };
 			XMFLOAT2 uv11 = { u1, v1 };
 
-			// Triangles dégénérés (theta = 0 ou PI)
+			// Triangles dÃ©gÃ©nÃ©rÃ©s (theta = 0 ou PI)
 			const bool topBand = i==0;
 			const bool bottomBand = i==stacks-1;
 			if ( topBand )
 			{
-				// Au pôle nord, p00 et p01 sont quasiment identiques (theta0=0).
-				// Triangle orienté vers l'extérieur (CCW vu de l'extérieur).
+				// Au pÃ´le nord, p00 et p01 sont quasiment identiques (theta0=0).
+				// Triangle orientÃ© vers l'extÃ©rieur (CCW vu de l'extÃ©rieur).
 				// On utilise: p00 (sommet), p10 (bas gauche), p11 (bas droite)
 				AddTriangle(p00, p10, p11, uv00, uv10, uv11, color);
 			}
 			else if ( bottomBand )
 			{
-				// Au pôle sud, p10 et p11 sont quasiment identiques (theta1=PI).
+				// Au pÃ´le sud, p10 et p11 sont quasiment identiques (theta1=PI).
 				// On utilise: p10 (sommet bas), p01 (haut droite), p00 (haut gauche)
 				AddTriangle(p10, p01, p00, uv10, uv01, uv00, color);
 			}
 			else
 			{
-				// Bande intermédiaire : 2 triangles pour le quad
-				// Winding CCW (vu depuis l'extérieur)
+				// Bande intermÃ©diaire : 2 triangles pour le quad
+				// Winding CCW (vu depuis l'extÃ©rieur)
 				AddTriangle(p00, p10, p11, uv00, uv10, uv11, const_cast<XMFLOAT3&>(color));
 				AddTriangle(p00, p11, p01, uv00, uv11, uv01, const_cast<XMFLOAT3&>(color));
 			}

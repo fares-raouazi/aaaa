@@ -26,7 +26,7 @@ public:
 	bool clipped;
 	byte depth;
 	bool visible;
-
+    float radius;
     CollisionTag collisionType;
 
     bool rigidBody;
@@ -35,6 +35,8 @@ public:
 	cpu_entity();
 
     void UpdateCollider();
+
+    void SetRadius(float rad) { radius = rad; }
 
     void SetTag(CollisionTag collision) { collisionType = collision; }
     void SetRigidBody(bool rigid) { rigidBody = rigid; }
@@ -45,7 +47,7 @@ public:
 
     bool IsCollidingRay(cpu_ray ray);
 
-    bool IsCollidingBoth(cpu_aabb aabb, cpu_sphere sphere);
+    bool IsCollidingBoth(cpu_aabb aabb, cpu_entity* sphere);
 
 	void UpdateWorld(cpu_camera* pCamera, int width, int height);
 	void Clip(cpu_camera* pCamera, int* pStats = nullptr);

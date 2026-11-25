@@ -28,7 +28,7 @@ bool cpu_entity::IsColliding(cpu_entity* other)
         }
         else if (other->collisionType == AABB)
         {
-            return IsCollidingBoth(other->aabb, sphere);
+            return IsCollidingBoth(other->aabb, this);
         }
     }
 
@@ -36,7 +36,7 @@ bool cpu_entity::IsColliding(cpu_entity* other)
     {
         if (other->collisionType == SPHERE)
         {
-            return IsCollidingBoth(aabb, other->sphere);
+            return IsCollidingBoth(aabb, other);
         }
     }
 
@@ -45,18 +45,18 @@ bool cpu_entity::IsColliding(cpu_entity* other)
 
 bool cpu_entity::IsCollidingSphere(cpu_entity* other)
 {
-    return cpu::SphereSphere(sphere.center, sphere.radius, other->sphere.center, other->sphere.radius);
+    return cpu::SphereSphere(sphere.center, radius, other->sphere.center, other->radius);
 }
 
 bool cpu_entity::IsCollidingRay(cpu_ray ray)
 {
     XMFLOAT3 hit;
-    return cpu::RaySphere(ray, sphere.center, sphere.radius, hit);
+    return cpu::RaySphere(ray, sphere.center, radius, hit);
 }
 
-bool cpu_entity::IsCollidingBoth(cpu_aabb aabb, cpu_sphere sphere)
+bool cpu_entity::IsCollidingBoth(cpu_aabb aabb, cpu_entity* sphere)
 {
-    return cpu::SphereAABB(sphere.center, sphere.radius, aabb);
+    return cpu::SphereAABB(sphere->sphere.center, sphere->radius, aabb);
 }
 
 void cpu_entity::UpdateWorld(cpu_camera* pCamera, int width, int height)
