@@ -6,7 +6,7 @@ private:
     cpu_material m_sphereMaterial;
     cpu_texture m_sphereTexture;
 
-
+    
 protected:
 
     cpu_entity* m_pEntity = nullptr;
