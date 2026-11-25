@@ -499,8 +499,10 @@ void cpu_engine::Update_Physics()
 
 		pEntity->lifetime += cpuTime.delta;
 	}
+
     for (cpu_entity* entity1 : m_entityManager.bornList)
     {
+        entity1->FixedUpdate();
         entity1->UpdateCollider();
         for (cpu_entity* entity2 : m_entityManager.bornList)
         {

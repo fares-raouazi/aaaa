@@ -18,6 +18,22 @@ void cpu_entity::UpdateCollider()
     sphere.center = transform.pos;
 }
 
+void cpu_entity::FixedUpdate()
+{
+    if (gravity) {
+        float gravity = 9.81f;
+        velocity.y -= gravity;
+    }
+    else
+        velocity.y = 0;
+
+    float fixedDt = cpuEngine.GetFixedDeltaTime();
+
+    transform.pos.x += velocity.x * fixedDt;
+    transform.pos.y += velocity.y * fixedDt;
+    transform.pos.z += velocity.z * fixedDt;
+}
+
 bool cpu_entity::IsColliding(cpu_entity* other)
 {
     if (collisionType == SPHERE)

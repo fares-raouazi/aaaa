@@ -56,6 +56,8 @@ public:
 
 	int GetTotalTriangleCount();
 
+    float GetFixedDeltaTime() const { return m_fixedDeltaTime; }
+
 private:
 	void Update();
 	void Update_Reset();
@@ -97,6 +99,7 @@ private:
 	// Options
 	bool m_renderEnabled;
 	bool m_renderBoxEnabled;
+    float m_fixedDeltaTime = 1.f / 120.f;
 
 	// Window
 	cpu_window m_window;
