@@ -1,5 +1,4 @@
 #pragma once
-#include "cpu_line.h"
 
 class Wall
 {
@@ -8,7 +7,6 @@ private:
     cpu_material m_wallMaterial;
     cpu_texture m_wallTexture;
 
-    cpu_line m_line;
     
 protected:
 
@@ -21,6 +19,7 @@ public:
 
     void SetLine(XMFLOAT3 pos, XMFLOAT3 normal);
 
+    void CreateFloorEntity();
     void CreateWallEntity();
 
 

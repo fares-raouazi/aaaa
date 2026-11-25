@@ -29,6 +29,7 @@ public:
 	void EnableRender(bool enabled = true) { m_renderEnabled = enabled; }
 	void EnableBoxRender(bool enabled = true) { m_renderBoxEnabled = enabled; }
 
+
 	void ClearManagers();
 	template <typename T>
 	cpu_fsm<T>* CreateFSM(T* pInstance);
@@ -60,6 +61,7 @@ public:
 
 private:
 	void Update();
+	void FixedUpdate();
 	void Update_Reset();
 	void Update_Physics();
 	void Update_FSM();
@@ -100,6 +102,7 @@ private:
 	bool m_renderEnabled;
 	bool m_renderBoxEnabled;
     float m_fixedDeltaTime = 1.f / 120.f;
+    float m_AccFixedDt = 1.f / 120.f;
 
 	// Window
 	cpu_window m_window;

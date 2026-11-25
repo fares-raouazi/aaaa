@@ -1,5 +1,6 @@
 #pragma once
-
+#include "cpu_math.h"
+#include "cpu_line.h"
 enum CollisionTag
 {
     NONE,
@@ -26,11 +27,12 @@ public:
 	bool clipped;
 	byte depth;
 	bool visible;
+    float speed = 0.0f;
     float radius;
     bool gravity = false;
-
-    XMFLOAT3 velocity = { 0, 0, 0 };
-
+    cpu_line line;
+    Vector3f velocity = { 0, 0, 0 };
+    Vector3f previousPos = { 0, 0, 0 };
     CollisionTag collisionType;
 
     bool rigidBody;
@@ -40,11 +42,13 @@ public:
 
     void UpdateCollider();
 
-    XMFLOAT3 GetVelocity() { return velocity; }
+    Vector3f GetVelocity() { return velocity; }
 
-    void SetVelocity(XMFLOAT3 newV) { velocity = newV; }
+    void CalculSpeed();
 
-    void AddVelocity(XMFLOAT3 newV) {
+    void SetVelocity(Vector3f newV) { velocity = newV; }
+
+    void AddVelocity(Vector3f newV) {
         velocity.x += newV.x;
         velocity.y += newV.y;
         velocity.z += newV.z;
@@ -67,6 +71,12 @@ public:
     bool IsCollidingRay(cpu_ray ray);
 
     bool IsCollidingBoth(cpu_aabb aabb, cpu_entity* sphere);
+
+    void ReactCollision(cpu_entity* other);
+
+    void ReactCollisionSphere(cpu_entity* other);
+
+    void ReactCollisionBoth(cpu_entity* other);
 
 	void UpdateWorld(cpu_camera* pCamera, int width, int height);
 	void Clip(cpu_camera* pCamera, int* pStats = nullptr);

@@ -12,6 +12,10 @@ private:
     Sphere* circle2;
 
     Wall* floorTest;
+    Wall* floorTest2;
+    Wall* floorTest3;
+    Wall* floorTest4;
+    Wall* floorTest5;
 
 public:
 

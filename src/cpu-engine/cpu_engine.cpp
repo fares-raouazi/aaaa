@@ -1,5 +1,5 @@
 #include "pch.h"
-
+#include <iostream>
 cpu_engine::cpu_engine()
 {
 	s_pEngine = this;
@@ -229,6 +229,8 @@ cpu_player* cpu_engine::CreatePlayer()
 {
 	return m_playerManager.Create();
 }
+
+
 
 void cpu_engine::ClearManagers()
 {
@@ -475,6 +477,39 @@ void cpu_engine::Update()
 	Update_Purge();
 }
 
+void cpu_engine::FixedUpdate()
+{
+    
+    for (cpu_entity* entity1 : m_entityManager.bornList)
+    {
+        entity1->CalculSpeed();
+        float maxStep = std::max(entity1->radius * 0.5f, 0.01f);
+        float dt = GetFixedDeltaTime();
+        //entity1->transform.pos
+        float distanceToTravel = std::abs(entity1->speed * dt);
+
+        int subSteps = std::max(1, static_cast<int>(std::ceil(distanceToTravel / maxStep)));
+
+        float subDt = dt / subSteps;
+        for (int i = 0; i < subSteps; ++i)
+        {
+            std::cout << subSteps << std::endl;
+            entity1->FixedUpdate();
+            entity1->UpdateCollider();
+            for (cpu_entity* entity2 : m_entityManager.bornList)
+            {
+                if (entity2 == entity1)
+                    continue;
+                if (entity1->IsColliding(entity2))
+                    entity1->ReactCollision(entity2);
+                else
+                    continue;
+
+            }
+        }
+    }
+}
+
 void cpu_engine::Update_Reset()
 {
 	m_camera.transform.ResetFlags();
@@ -491,6 +526,13 @@ void cpu_engine::Update_Reset()
 
 void cpu_engine::Update_Physics()
 {
+    m_AccFixedDt += cpuTime.delta;
+    while (m_AccFixedDt >= GetFixedDeltaTime())
+    {
+        FixedUpdate();
+        m_AccFixedDt -= m_fixedDeltaTime;
+    }
+
 	for ( int i=0 ; i<m_entityManager.count ; i++ )
 	{
 		cpu_entity* pEntity = m_entityManager[i];
@@ -500,21 +542,7 @@ void cpu_engine::Update_Physics()
 		pEntity->lifetime += cpuTime.delta;
 	}
 
-    for (cpu_entity* entity1 : m_entityManager.bornList)
-    {
-        entity1->FixedUpdate();
-        entity1->UpdateCollider();
-        for (cpu_entity* entity2 : m_entityManager.bornList)
-        {
-            if (entity2 == entity1)
-                continue;
-            if(entity1->IsColliding(entity2))
-                cpuEngine.m_skyColor = CPU_BLUE;
-            else
-                cpuEngine.m_skyColor = CPU_GREEN;
-
-        }
-    }
+    
 }
 
 void cpu_engine::Update_FSM()

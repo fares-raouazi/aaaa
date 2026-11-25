@@ -1,14 +1,13 @@
 #include "pch.h"
-
 cpu_entity::cpu_entity()
 {
-	pMesh = nullptr;
-	pMaterial = nullptr;
-	lifetime = 0.0f;
-	tile = 0;
-	depth = CPU_DEPTH_READ | CPU_DEPTH_WRITE;
-	visible = true;
-	clipped = false;
+    pMesh = nullptr;
+    pMaterial = nullptr;
+    lifetime = 0.0f;
+    tile = 0;
+    depth = CPU_DEPTH_READ | CPU_DEPTH_WRITE;
+    visible = true;
+    clipped = false;
     collisionType = NONE;
     rigidBody = false;
 }
@@ -18,10 +17,30 @@ void cpu_entity::UpdateCollider()
     sphere.center = transform.pos;
 }
 
+void cpu_entity::CalculSpeed()
+{
+    float dt = cpuTime.delta;
+
+    if (dt <= 0.f)
+    {
+        speed = 0.f;
+        return;
+    }
+
+    XMFLOAT3 currentPos = transform.pos;
+
+    XMFLOAT3 displacement = { currentPos.x - previousPos.x, currentPos.y - previousPos.y, currentPos.z - previousPos.z };
+
+    float distance = sqrtf(displacement.x * displacement.x + displacement.z * displacement.z);
+
+    speed = distance / dt;
+}
+
 void cpu_entity::FixedUpdate()
 {
+
     if (gravity) {
-        float gravity = 9.81f;
+        float gravity = 1.81f;
         velocity.y -= gravity;
     }
     else
@@ -75,53 +94,137 @@ bool cpu_entity::IsCollidingBoth(cpu_aabb aabb, cpu_entity* sphere)
     return cpu::SphereAABB(sphere->sphere.center, sphere->radius, aabb);
 }
 
+void cpu_entity::ReactCollision(cpu_entity* other)
+{
+    if (collisionType == SPHERE)
+    {
+        if (other->collisionType == SPHERE)
+        {
+            ReactCollisionSphere(other);
+        }
+        else if (other->collisionType == AABB)
+        {
+            ReactCollisionBoth(other);
+        }
+    }
+
+    else if (collisionType == AABB)
+    {
+        if (other->collisionType == SPHERE)
+        {
+            other->ReactCollisionBoth(this);
+        }
+    }
+}
+
+void cpu_entity::ReactCollisionSphere(cpu_entity* other)
+{
+    Vector3f delta = other->sphere.center - sphere.center;
+    float dist = sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+    float minDist = radius + other->radius;
+
+    if (dist >= minDist || dist == 0.0f)
+        return;
+
+    Vector3f normal = delta.Normalized();
+
+    float overlap = minDist - dist;
+
+
+    Vector3f newPosA = sphere.center - normal * overlap *0.5f;
+    Vector3f newPosB = other->sphere.center + normal * overlap * 0.5f;
+
+    sphere.center = { newPosA.x,newPosA.y,newPosA.z };
+    other->sphere.center = { newPosB.x,newPosB.y,newPosB.z };
+    transform.pos = sphere.center;
+    other->transform.pos = other->sphere.center;
+    Vector3f relativeVelocity = other->velocity - velocity;
+    float velAlongNormal = relativeVelocity.Dot(normal, relativeVelocity);
+
+    if (velAlongNormal > 0.f)
+        return;
+
+    float j = -(1.0f + 0.9f) * velAlongNormal;
+
+    Vector3f impulsion = normal * j;
+    velocity -= impulsion;
+    other->velocity += impulsion;
+}
+
+void cpu_entity::ReactCollisionBoth(cpu_entity* other)
+{
+    float dot = velocity.Dot(velocity, other->line.normal);
+
+    Vector3f delta = sphere.center - other->line.pos;
+    float dist = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+    float minDist = radius;
+
+    if (dist >= minDist || dist == 0.0f)
+        return;
+
+    Vector3f normal = delta.Normalized();
+
+    float overlap = minDist - dist;
+
+
+    Vector3f newPosA = sphere.center - normal * overlap;
+    sphere.center = { newPosA.x,newPosA.y,newPosA.z };
+
+    if (dot < 0)
+    {
+        velocity.x = velocity.x - 2.0f * dot * other->line.normal.x;
+        velocity.y = velocity.y - 2.0f * dot * other->line.normal.y;
+        velocity.z = velocity.z - 2.0f * dot * other->line.normal.z;
+    }
+}
+
 void cpu_entity::UpdateWorld(cpu_camera* pCamera, int width, int height)
 {
-	if ( dead )
-		return;
+    if (dead)
+        return;
 
-	// World
-	XMMATRIX matWorld = XMLoadFloat4x4(&transform.GetWorld());
+    // World
+    XMMATRIX matWorld = XMLoadFloat4x4(&transform.GetWorld());
 
-	// Bounding volumes
-	if ( pMesh )
-	{
-		// cpu_obb
- 		obb = pMesh->aabb;
-		obb.Transform(matWorld);
+    // Bounding volumes
+    if (pMesh)
+    {
+        // cpu_obb
+        obb = pMesh->aabb;
+        obb.Transform(matWorld);
 
-		// cpu_aabb
-		aabb = obb;
+        // cpu_aabb
+        aabb = obb;
 
-		// cpu_sphere
-		sphere = obb;
+        // cpu_sphere
+        sphere = obb;
 
-		// Rectangle (screen)
-		XMMATRIX matWVP = matWorld;
-		matWVP *= XMLoadFloat4x4(&pCamera->matViewProj);
-		pMesh->aabb.ToScreen(box, matWVP, width, height);
-	}
+        // Rectangle (screen)
+        XMMATRIX matWVP = matWorld;
+        matWVP *= XMLoadFloat4x4(&pCamera->matViewProj);
+        pMesh->aabb.ToScreen(box, matWVP, width, height);
+    }
 
-	// View
-	XMMATRIX matView = XMLoadFloat4x4(&pCamera->matView);
-	XMVECTOR pos = XMLoadFloat3(&transform.pos);
-	pos = XMVector3TransformCoord(pos, matView);
-	XMStoreFloat3(&view, pos);
+    // View
+    XMMATRIX matView = XMLoadFloat4x4(&pCamera->matView);
+    XMVECTOR pos = XMLoadFloat3(&transform.pos);
+    pos = XMVector3TransformCoord(pos, matView);
+    XMStoreFloat3(&view, pos);
 }
 
 void cpu_entity::Clip(cpu_camera* pCamera, int* pStats)
 {
-	if ( dead || visible==false || pMesh==nullptr )
-	{
-		clipped = true;
-		return;
-	}
-	if ( pCamera->frustum.Intersect(sphere) )
-	{
-		clipped = false;
-		return;
-	}
-	clipped = true;
-	if ( pStats )
-		(*pStats)++;
+    if (dead || visible == false || pMesh == nullptr)
+    {
+        clipped = true;
+        return;
+    }
+    if (pCamera->frustum.Intersect(sphere))
+    {
+        clipped = false;
+        return;
+    }
+    clipped = true;
+    if (pStats)
+        (*pStats)++;
 }
