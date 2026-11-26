@@ -5,26 +5,18 @@ class Animal;
 class Terrain;
 class Obstacle;
 
+enum Team;
+
 class GameScene : public Scene
 {
-private:
-
-    //resources
-    cpu_mesh m_meshAnimal;
-    cpu_mesh m_meshObstacle;
-    cpu_mesh m_meshWall;
-    cpu_mesh m_meshGround;
-
-    cpu_material m_materialAnimalRed;
-    cpu_material m_materialAnimalBlue;
-    cpu_material m_materialObstacle;
-    cpu_material m_materialWall;
-    cpu_material m_materialGround;
+private:   
 
     std::vector<Animal*> m_animals;
     std::vector<Obstacle*> m_obstacles;
 
     Terrain* m_terrain;
+
+    Team m_PlayerTurn;
 
     bool m_restart = false;
     
@@ -39,4 +31,6 @@ public:
 
     void SetRestart(bool value) { m_restart = value; }
     bool GetRestart() const { return m_restart; }
+
+    bool IsCursorOnAnimal(Animal* toCheck);
 };

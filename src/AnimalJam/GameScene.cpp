@@ -10,6 +10,7 @@
 GameScene::GameScene()
 {
     m_terrain = nullptr;
+    m_PlayerTurn = BLUE;
 }
 
 GameScene::~GameScene()
@@ -18,38 +19,36 @@ GameScene::~GameScene()
 
 void GameScene::OnInitialize()
 {
-    //resources
-    m_meshAnimal.CreateSphere(0.5f, 12, 12);
-    m_meshObstacle.CreateCube();
-    m_meshWall.CreateCube(5.f);
-    m_meshGround.CreatePlane(10.f, 5.f);
-
-    m_materialAnimalRed.color = cpu::ToColor(255, 0, 0);
-    m_materialAnimalBlue.color = cpu::ToColor(0, 0, 255);
-    m_materialObstacle.color = cpu::ToColor(255, 255, 255);
-    m_materialWall.color = cpu::ToColor(255, 255, 255);
-    m_materialGround.color = cpu::ToColor(255, 255, 255);
-
-    m_terrain = new Terrain;
-    m_terrain->Create(&m_meshWall, &m_materialWall, &m_meshGround, &m_materialGround);
+    //m_terrain = new Terrain;
+    //m_terrain->Create();
 
     m_animals.push_back(new Animal);
-    m_animals[0]->Create(&m_meshAnimal, &m_materialAnimalBlue);
+    m_animals[0]->Create(BLUE);
+    m_animals[0]->GetEntity()->transform.pos.z = 7;
+    m_animals[0]->GetEntity()->transform.pos.x = 7;
 
     m_obstacles.push_back(new Obstacle);
-    m_obstacles[0]->Create(&m_meshObstacle, &m_materialObstacle);
+    m_obstacles[0]->Create();
 
-    cpuEngine.GetCamera()->transform.pos.y = 5;
+    cpuEngine.GetCamera()->transform.pos.y = 15;
     cpuEngine.GetCamera()->transform.pos.x = 0;
-    cpuEngine.GetCamera()->transform.pos.z = -20;
+    cpuEngine.GetCamera()->transform.pos.z = -10;
     cpuEngine.GetCamera()->transform.LookAt(0, 0, 0);
 
 }
 
 void GameScene::OnUpdate()
 {
+    for (int i = 0; i < m_animals.size(); i++) {
+        if (IsCursorOnAnimal(m_animals[i]))
+            cpuEngine.m_groundColor = cpu::ToColor(255, 0, 0);
+        else
+            cpuEngine.m_groundColor = cpu::ToColor(24, 35, 50);
+    }
 
-    
+    if (cpuInput.IsBackPressed())
+        exit(1);
+	
 }
 
 void GameScene::OnExit()
@@ -68,4 +67,24 @@ void GameScene::OnExit()
         delete(m_animals[i]);
     }
     m_animals.clear();
+}
+
+bool GameScene::IsCursorOnAnimal(Animal* toCheck)
+{
+    if (toCheck->GetTeam() != m_PlayerTurn)
+        return false;
+
+    XMFLOAT2 cursorPos;
+    cpuEngine.GetCursor(cursorPos);
+
+    //cpu_ray cursorPos;
+    //cpuEngine.GetCursorRay(cursorPos);
+
+    XMFLOAT2 AB;
+    AB.x = toCheck->GetEntity()->transform.pos.x - (cursorPos.x - cpuDevice.GetWidth() * 0.5f) * 0.0135f;
+    AB.y = toCheck->GetEntity()->transform.pos.z - -(cursorPos.y - cpuDevice.GetHeight() * 0.5f) * 0.02f;
+
+    float sqdist = powf(AB.x, 2) + pow(AB.y, 2);
+
+    return sqdist < 0.5f;
 }

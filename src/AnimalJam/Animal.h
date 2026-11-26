@@ -10,14 +10,24 @@ enum Team {
 class Animal
 {
 private :
+    // resources
+    cpu_mesh m_meshAnimal;
+
+    cpu_material m_materialAnimal;
+
+    // entity
     cpu_entity* m_pEntity;
 
+    // spec
     Team m_teamTag;
     int m_hp;
     int m_atk;
 
 public :
-    virtual void Create(cpu_mesh* _pMesh, cpu_material* _pMaterial);
+    Team GetTeam() { return m_teamTag; }
+    cpu_entity* GetEntity() { return m_pEntity; }
+
+    virtual void Create(Team _team);
     virtual void Update();
     virtual void Destroy();
 

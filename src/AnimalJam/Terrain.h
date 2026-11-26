@@ -2,11 +2,16 @@
 class Terrain
 {
 private :
+    // resource
+    cpu_mesh m_meshWall;
+
+    cpu_material m_materialWall;
+
+    // entity
     std::vector<cpu_entity*> m_pWalls;
-    cpu_entity* m_pGround;
 
 public :
-    void Create(cpu_mesh* _pMeshWalls, cpu_material* _pMaterialWalls, cpu_mesh* _pMeshGround, cpu_material* _pMaterialGround);
+    void Create();
     void Update();
     void Destroy();
 };

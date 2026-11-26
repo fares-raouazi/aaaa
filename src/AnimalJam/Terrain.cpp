@@ -4,12 +4,15 @@
 #define TERRAINWIDTHHALF 10.f
 #define TERRAINHEIGHTHALF 5.f
 
-void Terrain::Create(cpu_mesh* _pMeshWalls, cpu_material* _pMaterialWalls, cpu_mesh* _pMeshGround, cpu_material* _pMaterialGround)
+void Terrain::Create()
 {
-    for (int i = 0; i < 4; i++) {
+    m_meshWall.CreateCube(5.f);
+    m_materialWall.color = cpu::ToColor(255, 255, 255);
+
+    for (int i = 0; i < 5; i++) {
         m_pWalls.push_back(cpuEngine.CreateEntity());
-        m_pWalls[i]->pMesh = _pMeshWalls;
-        m_pWalls[i]->pMaterial = _pMaterialWalls;
+        m_pWalls[i]->pMesh = &m_meshWall;
+        m_pWalls[i]->pMaterial = &m_materialWall;
     }
 
 
@@ -31,10 +34,10 @@ void Terrain::Create(cpu_mesh* _pMeshWalls, cpu_material* _pMaterialWalls, cpu_m
     currentWall = m_pWalls[3];
     currentWall->transform.pos.x = -TERRAINWIDTHHALF - TERRAINHEIGHTHALF;
 
-    m_pGround = cpuEngine.CreateEntity();
-    m_pGround->pMesh = _pMeshGround;
-    m_pGround->pMaterial = _pMaterialGround;
-    m_pGround->transform.pos.y -= TERRAINHEIGHTHALF;
+    // Ground
+    currentWall = m_pWalls[4];
+    currentWall->transform.sca.x = 2;
+    currentWall->transform.pos.y -= TERRAINHEIGHTHALF * 2;
 
 }
 
@@ -44,4 +47,8 @@ void Terrain::Update()
 
 void Terrain::Destroy()
 {
+    for (int i = 0; i < m_pWalls.size(); i++) {
+        m_pWalls[i] = cpuEngine.Release(m_pWalls[i]);
+    }
+    m_pWalls.clear();
 }
