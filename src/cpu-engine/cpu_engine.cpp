@@ -482,6 +482,7 @@ void cpu_engine::FixedUpdate()
     
     for (cpu_entity* entity1 : m_entityManager.bornList)
     {
+        
         entity1->CalculSpeed();
         float maxStep = std::max(entity1->radius * 0.5f, 0.01f);
         float dt = GetFixedDeltaTime();
@@ -495,7 +496,7 @@ void cpu_engine::FixedUpdate()
         {
             std::cout << subSteps << std::endl;
             entity1->FixedUpdate();
-            entity1->UpdateCollider();
+            //entity1->UpdateCollider();
             for (cpu_entity* entity2 : m_entityManager.bornList)
             {
                 if (entity2 == entity1)
@@ -532,7 +533,6 @@ void cpu_engine::Update_Physics()
         FixedUpdate();
         m_AccFixedDt -= m_fixedDeltaTime;
     }
-
 	for ( int i=0 ; i<m_entityManager.count ; i++ )
 	{
 		cpu_entity* pEntity = m_entityManager[i];
@@ -540,7 +540,12 @@ void cpu_engine::Update_Physics()
 			continue;
 
 		pEntity->lifetime += cpuTime.delta;
+        if (pEntity->gravity) {
+            float gravity = 9.81f;
+            pEntity->velocity.y -= gravity;
+        }
 	}
+
 
     
 }

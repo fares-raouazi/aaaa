@@ -38,19 +38,14 @@ void cpu_entity::CalculSpeed()
 
 void cpu_entity::FixedUpdate()
 {
-
-    if (gravity) {
-        float gravity = 1.81f;
-        velocity.y -= gravity;
-    }
-    else
-        velocity.y = 0;
-
+    
+    
     float fixedDt = cpuEngine.GetFixedDeltaTime();
 
     transform.pos.x += velocity.x * fixedDt;
     transform.pos.y += velocity.y * fixedDt;
     transform.pos.z += velocity.z * fixedDt;
+
 }
 
 bool cpu_entity::IsColliding(cpu_entity* other)
@@ -127,26 +122,32 @@ void cpu_entity::ReactCollisionSphere(cpu_entity* other)
         return;
 
     Vector3f normal = delta.Normalized();
-
     float overlap = minDist - dist;
 
+    Vector3f correction = normal * (overlap * 0.5f);
+    Vector3f newCenterA = sphere.center - correction;
+    Vector3f newCenterB = other->sphere.center + correction;
+    sphere.center = { newCenterA.x, newCenterA.y, newCenterA.z };
+    other->sphere.center = { newCenterB.x, newCenterB.y, newCenterB.z };
 
-    Vector3f newPosA = sphere.center - normal * overlap *0.5f;
-    Vector3f newPosB = other->sphere.center + normal * overlap * 0.5f;
-
-    sphere.center = { newPosA.x,newPosA.y,newPosA.z };
-    other->sphere.center = { newPosB.x,newPosB.y,newPosB.z };
     transform.pos = sphere.center;
     other->transform.pos = other->sphere.center;
-    Vector3f relativeVelocity = other->velocity - velocity;
-    float velAlongNormal = relativeVelocity.Dot(normal, relativeVelocity);
 
-    if (velAlongNormal > 0.f)
+    Vector3f relativeVelocity = other->velocity - velocity;
+    float velAlongNormal = relativeVelocity.Dot(relativeVelocity, normal);
+
+    if (velAlongNormal > 0.0f)
         return;
 
-    float j = -(1.0f + 0.9f) * velAlongNormal;
+    float restitution = 0.8f;
+
+    float invMassSum = 2.0f;
+
+    float j = -(1.0f + restitution) * velAlongNormal;
+    j /= invMassSum;
 
     Vector3f impulsion = normal * j;
+
     velocity -= impulsion;
     other->velocity += impulsion;
 }
@@ -155,9 +156,9 @@ void cpu_entity::ReactCollisionBoth(cpu_entity* other)
 {
     float dot = velocity.Dot(velocity, other->line.normal);
 
-    Vector3f delta = sphere.center - other->line.pos;
+    Vector3f delta =  sphere.center - other->line.pos;
     float dist = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
-    float minDist = radius;
+    float minDist = radius* radius;
 
     if (dist >= minDist || dist == 0.0f)
         return;
@@ -167,14 +168,18 @@ void cpu_entity::ReactCollisionBoth(cpu_entity* other)
     float overlap = minDist - dist;
 
 
-    Vector3f newPosA = sphere.center - normal * overlap;
+    Vector3f newPosA = sphere.center - normal * (overlap * 2);
     sphere.center = { newPosA.x,newPosA.y,newPosA.z };
 
     if (dot < 0)
     {
-        velocity.x = velocity.x - 2.0f * dot * other->line.normal.x;
-        velocity.y = velocity.y - 2.0f * dot * other->line.normal.y;
-        velocity.z = velocity.z - 2.0f * dot * other->line.normal.z;
+        if(velocity.x != 0.f)
+            velocity.x = velocity.x - 2.0f * dot * other->line.normal.x * 0.8f;
+        if (velocity.y != 0.f)
+            velocity.y = velocity.y - 2.0f * dot * other->line.normal.y * 0.8f;
+        if (velocity.z != 0.f)
+            velocity.z = velocity.z - 2.0f * dot * other->line.normal.z * 0.8f;
+
     }
 }
 

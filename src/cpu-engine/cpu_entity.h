@@ -35,6 +35,7 @@ public:
     Vector3f previousPos = { 0, 0, 0 };
     CollisionTag collisionType;
 
+    float mass;
     bool rigidBody;
 
 public:
@@ -56,6 +57,8 @@ public:
 
     bool GetGravity() const { return gravity; }
     void SetGravity(bool _new) { gravity = _new; }
+
+    void SetMass(float m) { mass = m; }
 
     void FixedUpdate();
 

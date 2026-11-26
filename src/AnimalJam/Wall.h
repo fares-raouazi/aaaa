@@ -7,7 +7,9 @@ private:
     cpu_material m_wallMaterial;
     cpu_texture m_wallTexture;
 
-    
+    float width = 1.f;
+    float height = 1.f;
+    float depth = 1.f;
 protected:
 
     cpu_entity* m_pEntity = nullptr;
@@ -18,8 +20,7 @@ public:
     virtual void OnUpdate() {};
 
     void SetLine(XMFLOAT3 pos, XMFLOAT3 normal);
-
-    void CreateFloorEntity();
+    void SetWallSize(float w, float h, float d) { width = w; height = h; depth = d; };
     void CreateWallEntity();
 
 
