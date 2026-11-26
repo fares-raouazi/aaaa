@@ -19,6 +19,7 @@ void Animal::Create(Team _team)
     m_pEntity->pMaterial = &m_materialAnimal;
     m_pEntity->pMesh = &m_meshAnimal;
     m_teamTag = _team;
+    m_pEntity->SetRadius(0.5f);
 
 }
 

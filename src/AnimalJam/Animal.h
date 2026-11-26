@@ -1,8 +1,6 @@
 #pragma once
 
 enum Team {
-    NONE,
-
     BLUE,
     RED
 };

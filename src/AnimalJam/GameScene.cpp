@@ -19,13 +19,18 @@ GameScene::~GameScene()
 
 void GameScene::OnInitialize()
 {
-    //m_terrain = new Terrain;
-    //m_terrain->Create();
+    m_terrain = new Terrain;
+    m_terrain->Create();
 
     m_animals.push_back(new Animal);
     m_animals[0]->Create(BLUE);
-    m_animals[0]->GetEntity()->transform.pos.z = 7;
+    m_animals[0]->GetEntity()->transform.pos.z = 0;
     m_animals[0]->GetEntity()->transform.pos.x = 7;
+
+    m_animals.push_back(new Animal);
+    m_animals[1]->Create(RED);
+    m_animals[1]->GetEntity()->transform.pos.z = 0;
+    m_animals[1]->GetEntity()->transform.pos.x = -7;
 
     m_obstacles.push_back(new Obstacle);
     m_obstacles[0]->Create();
@@ -74,17 +79,9 @@ bool GameScene::IsCursorOnAnimal(Animal* toCheck)
     if (toCheck->GetTeam() != m_PlayerTurn)
         return false;
 
-    XMFLOAT2 cursorPos;
-    cpuEngine.GetCursor(cursorPos);
+    cpu_ray cursorPos;
+    cpuEngine.GetCursorRay(cursorPos);
 
-    //cpu_ray cursorPos;
-    //cpuEngine.GetCursorRay(cursorPos);
+    return toCheck->GetEntity()->IsCollidingRay(cursorPos);
 
-    XMFLOAT2 AB;
-    AB.x = toCheck->GetEntity()->transform.pos.x - (cursorPos.x - cpuDevice.GetWidth() * 0.5f) * 0.0135f;
-    AB.y = toCheck->GetEntity()->transform.pos.z - -(cursorPos.y - cpuDevice.GetHeight() * 0.5f) * 0.02f;
-
-    float sqdist = powf(AB.x, 2) + pow(AB.y, 2);
-
-    return sqdist < 0.5f;
 }
