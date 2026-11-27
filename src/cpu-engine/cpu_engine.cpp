@@ -484,29 +484,18 @@ void cpu_engine::FixedUpdate()
     {
         
         entity1->CalculSpeed();
-        float maxStep = std::max(entity1->radius * 0.5f, 0.01f);
-        float dt = GetFixedDeltaTime();
-        //entity1->transform.pos
-        float distanceToTravel = std::abs(entity1->speed * dt);
-
-        int subSteps = std::max(1, static_cast<int>(std::ceil(distanceToTravel / maxStep)));
-
-        float subDt = dt / subSteps;
-        for (int i = 0; i < subSteps; ++i)
+        
+        entity1->FixedUpdate();
+        //entity1->UpdateCollider();
+        for (cpu_entity* entity2 : m_entityManager.bornList)
         {
-            std::cout << subSteps << std::endl;
-            entity1->FixedUpdate();
-            //entity1->UpdateCollider();
-            for (cpu_entity* entity2 : m_entityManager.bornList)
-            {
-                if (entity2 == entity1)
-                    continue;
-                if (entity1->IsColliding(entity2))
-                    entity1->ReactCollision(entity2);
-                else
-                    continue;
+            if (entity2 == entity1)
+                continue;
+            if (entity1->IsColliding(entity2))
+                entity1->ReactCollision(entity2);
+            else
+                continue;
 
-            }
         }
     }
 }
