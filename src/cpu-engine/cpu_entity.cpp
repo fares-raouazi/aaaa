@@ -38,14 +38,17 @@ void cpu_entity::CalculSpeed()
 
 void cpu_entity::FixedUpdate()
 {
-    
-    
+
+
     float fixedDt = cpuEngine.GetFixedDeltaTime();
 
     transform.pos.x += velocity.x * fixedDt;
     transform.pos.y += velocity.y * fixedDt;
     transform.pos.z += velocity.z * fixedDt;
 
+    velocity.x *= 0.995f;
+    velocity.y *= 0.995f;
+    velocity.z *= 0.995f;
 }
 
 bool cpu_entity::IsColliding(cpu_entity* other)
@@ -114,72 +117,111 @@ void cpu_entity::ReactCollision(cpu_entity* other)
 
 void cpu_entity::ReactCollisionSphere(cpu_entity* other)
 {
-    Vector3f delta = other->sphere.center - sphere.center;
-    float dist = sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+    float distX = other->sphere.center.x - sphere.center.x;
+    float distY = other->sphere.center.y - sphere.center.y;
+    float distZ = other->sphere.center.z - sphere.center.z;
+
+    float distSq = distX * distX + distY * distY + distZ * distZ;
     float minDist = radius + other->radius;
 
-    if (dist >= minDist || dist == 0.0f)
+    if (distSq >= minDist * minDist)
         return;
 
-    Vector3f normal = delta.Normalized();
-    float overlap = minDist - dist;
+    float dist = sqrtf(distSq);
+    
+    float newX = sphere.center.x;
+    float newY = sphere.center.y;
+    float newZ = sphere.center.z;
+    if (dist > 1e-6f)
+    {
+        newX = distX / dist;
+        newY = distY / dist;
+        newZ = distZ / dist;
+    }
+    else
+    {
+        dist = 0.0f;
+    }
 
-    Vector3f correction = normal * (overlap * 0.5f);
-    Vector3f newCenterA = sphere.center - correction;
-    Vector3f newCenterB = other->sphere.center + correction;
-    sphere.center = { newCenterA.x, newCenterA.y, newCenterA.z };
-    other->sphere.center = { newCenterB.x, newCenterB.y, newCenterB.z };
+    float half = (minDist - dist) * 0.5f;
 
-    transform.pos = sphere.center;
-    other->transform.pos = other->sphere.center;
+    transform.pos.x -= newX * half;
+    transform.pos.y -= newY * half;
+    transform.pos.z -= newZ * half;
+    sphere.center.x -= newX * half;
+    sphere.center.y -= newY * half;
+    sphere.center.z -= newZ * half;
 
-    Vector3f relativeVelocity = other->velocity - velocity;
-    float velAlongNormal = relativeVelocity.Dot(relativeVelocity, normal);
+    other->transform.pos.x += newX * half;
+    other->transform.pos.y += newY * half;
+    other->transform.pos.z += newZ * half;
+    other->sphere.center.x += newX * half;
+    other->sphere.center.y += newY * half;
+    other->sphere.center.z += newZ * half;
+
+    float rvx = other->velocity.x - velocity.x;
+    float rvy = other->velocity.y - velocity.y;
+    float rvz = other->velocity.z - velocity.z;
+
+    float velAlongNormal = rvx * newX + rvy * newY + rvz * newZ;
 
     if (velAlongNormal > 0.0f)
         return;
 
-    float restitution = 0.8f;
+    const float restitution = 0.6f;
+    const float invMassSum = 2.0f;
 
-    float invMassSum = 2.0f;
+    float j = -(1.0f + restitution) * velAlongNormal / invMassSum;
 
-    float j = -(1.0f + restitution) * velAlongNormal;
-    j /= invMassSum;
+    velocity.x -= newX * j;
+    velocity.y -= newY * j;
+    velocity.z -= newZ * j;
 
-    Vector3f impulsion = normal * j;
-
-    velocity -= impulsion;
-    other->velocity += impulsion;
+    other->velocity.x += newX * j;
+    other->velocity.y += newY * j;
+    other->velocity.z += newZ * j;
 }
 
 void cpu_entity::ReactCollisionBoth(cpu_entity* other)
 {
-    float dot = velocity.Dot(velocity, other->line.normal);
-
-    Vector3f delta =  sphere.center - other->line.pos;
-    float dist = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
-    float minDist = radius* radius;
-
-    if (dist >= minDist || dist == 0.0f)
+    if (!IsCollidingBoth(other->aabb, this))
         return;
 
-    Vector3f normal = delta.Normalized();
+    float newX = other->line.normal.x;
+    float newY = other->line.normal.y;
+    float newZ = other->line.normal.z;
 
-    float overlap = minDist - dist;
+    float nLen = sqrtf(newX * newX + newY * newY + newZ * newZ);
+    if (nLen < 1e-6f)
+        return;
 
+    newX /= nLen;
+    newY /= nLen;
+    newZ /= nLen;
 
-    Vector3f newPosA = sphere.center - normal * (overlap * 2);
-    sphere.center = { newPosA.x,newPosA.y,newPosA.z };
+    float d = (sphere.center.x - other->line.pos.x) * newX + (sphere.center.y - other->line.pos.y) * newY + (sphere.center.z - other->line.pos.z) * newZ;
 
-    if (dot < 0)
+    float overlap = radius - d;
+
+    if (overlap > 0.0f)
     {
-        if(velocity.x != 0.f)
-            velocity.x = velocity.x - 2.0f * dot * other->line.normal.x * 0.8f;
-        if (velocity.y != 0.f)
-            velocity.y = velocity.y - 2.0f * dot * other->line.normal.y * 0.8f;
-        if (velocity.z != 0.f)
-            velocity.z = velocity.z - 2.0f * dot * other->line.normal.z * 0.8f;
+        transform.pos.x += newX * overlap;
+        transform.pos.y += newY * overlap;
+        transform.pos.z += newZ * overlap;
+        sphere.center.x += newX * overlap;
+        sphere.center.y += newY * overlap;
+        sphere.center.z += newZ * overlap;
+    }
 
+    float vn = velocity.x * newX + velocity.y * newY + velocity.z * newZ;
+    if (vn < 0.0f)
+    {
+        float restitution = 0.65f;
+        float j = -(1.0f + restitution) * vn;
+
+        velocity.x += newX * j;
+        velocity.y += newY * j;
+        velocity.z += newZ * j;
     }
 }
 
@@ -188,7 +230,6 @@ void cpu_entity::UpdateWorld(cpu_camera* pCamera, int width, int height)
     if (dead)
         return;
 
-    // World
     XMMATRIX matWorld = XMLoadFloat4x4(&transform.GetWorld());
 
     // Bounding volumes

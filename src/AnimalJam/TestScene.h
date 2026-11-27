@@ -16,6 +16,7 @@ private:
     Wall* floorTest3;
     Wall* floorTest4;
     Wall* floorTest5;
+    Wall* floorTest6;
 
 public:
 
