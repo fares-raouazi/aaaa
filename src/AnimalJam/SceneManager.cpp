@@ -51,7 +51,7 @@ void SceneManager::OnInitialize()
 	m_vpScenes.push_back(creditScene);
 	m_vpScenes.push_back(testScene);
 
-	ChangeCurrentScene(testScene);
+	ChangeCurrentScene(gameScene);
 }
 
 void SceneManager::OnUpdate()
