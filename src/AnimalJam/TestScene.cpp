@@ -44,16 +44,22 @@ void TestScene::OnInitialize()
     floorTest5->SetLine({ 0, 0, -19.5 }, { 0, 0, 1 });
     floorTest5->GetEntity()->transform.SetPosition(0, 0, -20);
 
+    floorTest6 = new Wall;
+    floorTest6->SetWallSize(20, 29, 1);
+    floorTest6->CreateWallEntity();
+    floorTest6->SetLine({ 0, 0, 19.5 }, { 0, 0, -1 });
+    floorTest6->GetEntity()->transform.SetPosition(0, 0, 20);
+
 
     circle2 = new Sphere;
     circle2->CreateSphereEntity();
-    circle2->GetEntity()->transform.SetPosition(1, 10, 0);
+    circle2->GetEntity()->transform.SetPosition(1, 20, 1);
     circle2->GetEntity()->SetRadius(2);
     circle2->GetEntity()->SetGravity(true);
 
     circle1 = new Sphere;
     circle1->CreateSphereEntity();
-    circle1->GetEntity()->transform.SetPosition(0, 0, 0);
+    circle1->GetEntity()->transform.SetPosition(0, 15, 0);
     circle1->GetEntity()->SetRadius(2);
     circle1->GetEntity()->SetGravity(true);
 
@@ -68,22 +74,8 @@ void TestScene::OnUpdate()
 {
     if (cpuInput.IsUpPressed())
     {
-        circle2->GetEntity()->AddVelocity({ 0.f,0.f,-1.f });
-    }
-
-    if (cpuInput.IsDownPressed())
-    {
-        circle2->GetEntity()->AddVelocity({ 0.f,0.f,1.f });
-    }
-
-    if (cpuInput.IsLeftPressed())
-    {
-        circle2->GetEntity()->AddVelocity({1.f,0.f,0.f});
-    }
-
-    if (cpuInput.IsRightPressed())
-    {
-        circle2->GetEntity()->AddVelocity({ -1.f,0.f,0.f });
+        circle1->GetEntity()->AddVelocity({ 200.f,250.f,-130.f });
+        circle2->GetEntity()->AddVelocity({ -200.f,250.f,150.f });
     }
 }
 

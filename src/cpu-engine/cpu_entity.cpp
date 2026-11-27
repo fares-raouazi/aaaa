@@ -46,6 +46,9 @@ void cpu_entity::FixedUpdate()
     transform.pos.y += velocity.y * fixedDt;
     transform.pos.z += velocity.z * fixedDt;
 
+    velocity.x *= 0.995f;
+    velocity.y *= 0.995f;
+    velocity.z *= 0.995f;
 }
 
 bool cpu_entity::IsColliding(cpu_entity* other)
@@ -126,7 +129,9 @@ void cpu_entity::ReactCollisionSphere(cpu_entity* other)
 
     float dist = sqrtf(distSq);
     
-        float newX = 1.0f, newY = 0.0f, newZ = 0.0f;
+    float newX = sphere.center.x;
+    float newY = sphere.center.y;
+    float newZ = sphere.center.z;
     if (dist > 1e-6f)
     {
         newX = distX / dist;
@@ -212,8 +217,6 @@ void cpu_entity::ReactCollisionBoth(cpu_entity* other)
     if (vn < 0.0f)
     {
         float restitution = 0.65f;
-        if (std::abs(vn) <= 25)
-            restitution = 0.0f;
         float j = -(1.0f + restitution) * vn;
 
         velocity.x += newX * j;
