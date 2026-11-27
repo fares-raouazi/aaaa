@@ -213,6 +213,17 @@ bool SphereSphere(XMFLOAT3& c1, float r1, XMFLOAT3& c2, float r2)
 	return distSq <= r*r;
 }
 
+bool SphereAABB(XMFLOAT3& c, float r, cpu_aabb& aabb)
+{
+    float x = std::max(aabb.min.x, std::min(c.x, aabb.max.x));
+    float y = std::max(aabb.min.y, std::min(c.y, aabb.max.y));
+    float z = std::max(aabb.min.z, std::min(c.z, aabb.max.z));
+
+    float distance = sqrt((x - c.x) * (x - c.x) +(y - c.y) * (y - c.y) + (z - c.z) * (z - c.z));
+
+    return distance < r;
+}
+
 bool RayAabb(cpu_ray& ray, cpu_aabb& box, XMFLOAT3* pOutHit, float* pOutT)
 {
 	// Si origine dans la box : premier point = origine (t=0)
@@ -231,7 +242,7 @@ bool RayAabb(cpu_ray& ray, cpu_aabb& box, XMFLOAT3* pOutHit, float* pOutT)
 
 	auto slab = [&](float ro, float rd, float bmin, float bmax) -> bool
 	{
-		// Rayon parallèle à l’axe -> doit être dans le slab pour intersecter
+		// Rayon parallÃ¨le Ã  lâ€™axe -> doit Ãªtre dans le slab pour intersecter
 		const float eps = 1e-12f;
 		if ( fabsf(rd)<eps )
 			return ro>=bmin && ro<=bmax;
@@ -259,8 +270,8 @@ bool RayAabb(cpu_ray& ray, cpu_aabb& box, XMFLOAT3* pOutHit, float* pOutT)
 		return true;
 
 	// On veut le premier point avec t >= 0
-	// Si tmin < 0, ça veut dire "entrée derrière", mais comme on a exclu le cas inside,
-	// c'est rare; on clamp à 0 pour "premier contact forward".
+	// Si tmin < 0, Ã§a veut dire "entrÃ©e derriÃ¨re", mais comme on a exclu le cas inside,
+	// c'est rare; on clamp Ã  0 pour "premier contact forward".
 	float t = tmin>=0.0f ? tmin : 0.0f;
 
 	if ( pOutHit )
@@ -276,7 +287,7 @@ bool RayAabb(cpu_ray& ray, cpu_aabb& box, XMFLOAT3* pOutHit, float* pOutT)
 }
 
 // Retourne true si le rayon intersecte l'AABB.
-// outTEnter = premier t d'entrée (>=0 si l'origine est dehors; 0 si l'origine est dedans)
+// outTEnter = premier t d'entrÃ©e (>=0 si l'origine est dehors; 0 si l'origine est dedans)
 // outTExit  = (optionnel) t de sortie.
 bool RayAabb(cpu_ray& ray, cpu_aabb& box, float& outTEnter, float& outTExit)
 {
@@ -288,7 +299,7 @@ bool RayAabb(cpu_ray& ray, cpu_aabb& box, float& outTEnter, float& outTExit)
 		const float eps = 1e-12f;
 		if ( fabsf(rd)<eps )
 		{
-			// Parallèle à cet axe : il faut être dans le slab
+			// ParallÃ¨le Ã  cet axe : il faut Ãªtre dans le slab
 			return ro>=bmin && ro<=bmax;
 		}
 
@@ -311,7 +322,7 @@ bool RayAabb(cpu_ray& ray, cpu_aabb& box, float& outTEnter, float& outTExit)
 	if ( slab(ray.pos.z, ray.dir.z, box.min.z, box.max.z)==false )
 		return false;
 
-	// Si la sortie est derrière, pas de hit "forward"
+	// Si la sortie est derriÃ¨re, pas de hit "forward"
 	if ( tmax<0.0f )
 		return false;
 
@@ -388,10 +399,10 @@ bool RayObb(cpu_ray& ray, cpu_obb& box, XMFLOAT3* pOutHit, float* pOutT)
 
 bool RaySphere(cpu_ray& ray, XMFLOAT3& center, float radius, XMFLOAT3& outHit, float* pOutT)
 {
-	// On résout ||(ro + t rd) - C||^2 = r^2
+	// On rÃ©sout ||(ro + t rd) - C||^2 = r^2
 	// a t^2 + 2b t + c = 0, avec:
 	// a = dot(rd, rd)
-	// b = dot(oc, rd) où oc = ro - C
+	// b = dot(oc, rd) oÃ¹ oc = ro - C
 	// c = dot(oc, oc) - r^2
 	const XMFLOAT3 oc = Sub3(ray.pos, center);
 
@@ -399,7 +410,7 @@ bool RaySphere(cpu_ray& ray, XMFLOAT3& center, float radius, XMFLOAT3& outHit, f
 	const float b = Dot3(oc, ray.dir);
 	const float c = Dot3(oc, oc) - radius * radius;
 
-	// Direction nulle / dégénérée
+	// Direction nulle / dÃ©gÃ©nÃ©rÃ©e
 	const float eps = 1e-12f;
 	if ( a<=eps )
 		return false;
@@ -411,7 +422,7 @@ bool RaySphere(cpu_ray& ray, XMFLOAT3& center, float radius, XMFLOAT3& outHit, f
 
 	const float sqrtDisc = sqrtf(disc);
 
-	// Racines: t = (-b ± sqrtDisc) / a
+	// Racines: t = (-b Â± sqrtDisc) / a
 	// On veut le plus petit t >= 0
 	float t0 = (-b - sqrtDisc) / a;
 	float t1 = (-b + sqrtDisc) / a;
@@ -428,7 +439,7 @@ bool RaySphere(cpu_ray& ray, XMFLOAT3& center, float radius, XMFLOAT3& outHit, f
 
 	if ( t0>=0.0f )
 	{
-		t = t0; // entrée
+		t = t0; // entrÃ©e
 	}
 	else if ( t1>=0.0f )
 	{
@@ -437,7 +448,7 @@ bool RaySphere(cpu_ray& ray, XMFLOAT3& center, float radius, XMFLOAT3& outHit, f
 	}
 	else
 	{
-		return false; // les deux intersections sont derrière
+		return false; // les deux intersections sont derriÃ¨re
 	}
 
 	outHit = Add3(ray.pos, Mul3(ray.dir, t));
@@ -447,8 +458,10 @@ bool RaySphere(cpu_ray& ray, XMFLOAT3& center, float radius, XMFLOAT3& outHit, f
 }
 
 // Retourne true si intersection.
-// outHit = point d’intersection (premier point rencontré pour t >= 0).
-// outT = paramètre t (optionnel).
+// outHit = point dâ€™intersection (premier point rencontrÃ© pour t >= 0).
+// outT = paramÃ¨tre t (optionnel).
+
+
 // outBary = barycentriques (u,v,w) optionnel, utile pour interpoler (normal, uv, etc.).
 bool RayTriangle(cpu_ray& ray, XMFLOAT3& a, XMFLOAT3& b, XMFLOAT3& c, XMFLOAT3& outHit, float* pOutT , XMFLOAT3* pOutBary, bool cullBackFace)
 {
@@ -463,7 +476,7 @@ bool RayTriangle(cpu_ray& ray, XMFLOAT3& a, XMFLOAT3& b, XMFLOAT3& c, XMFLOAT3& 
 	if ( cullBackFace )
 	{
 		if ( det<CPU_EPSILON )
-			return false; // backface ou parallèle
+			return false; // backface ou parallÃ¨le
 		const XMFLOAT3 tvec = Sub3(ray.pos, a);
 		const float u = Dot3(tvec, pvec);
 		if ( u<0.0f || u>det )
@@ -526,7 +539,7 @@ bool RayTriangle(cpu_ray& ray, XMFLOAT3& a, XMFLOAT3& b, XMFLOAT3& c, XMFLOAT3& 
 	}
 }
 
-bool AabbAabb(cpu_aabb& a, cpu_aabb& b)
+bool AabbAabbInside(cpu_aabb& a, cpu_aabb& b)
 {
 	return a.min.x<b.max.x && a.max.x>b.min.x && a.min.y<b.max.y && a.max.y>b.min.y && a.min.z<b.max.z && a.max.z>b.min.z;
 }
@@ -558,7 +571,7 @@ bool ObbObb(cpu_obb& a, cpu_obb& b)
 		b.center.z - a.center.z
 	};
 
-	// t exprimé dans la base de A
+	// t exprimÃ© dans la base de A
 	float t[3] =
 	{
 		tW[0]*a.axis[0].x + tW[1]*a.axis[0].y + tW[2]*a.axis[0].z,
@@ -591,7 +604,7 @@ bool ObbObb(cpu_obb& a, cpu_obb& b)
 			return false;
 	}
 
-	// 3) Axes croisés Ai x Bj (9 tests)
+	// 3) Axes croisÃ©s Ai x Bj (9 tests)
 	ra = aa[1]*AbsR[2][0] + aa[2]*AbsR[1][0];
 	rb = bb[1]*AbsR[0][2] + bb[2]*AbsR[0][1];
 	if ( fabsf(t[2]*R[1][0]-t[1]*R[2][0])>ra+rb )

@@ -4,6 +4,7 @@
 #include "MainMenuScene.h"
 #include "GameScene.h"
 #include "PauseScene.h"
+#include "TestScene.h"
 
 
 
@@ -42,13 +43,15 @@ void SceneManager::OnInitialize()
 	GameScene* gameScene = new GameScene();
 	PauseScene* pauseScene = new PauseScene();
 	CreditScene* creditScene = new CreditScene();
+	TestScene* testScene = new TestScene();
 
 	m_vpScenes.push_back(mainMenu);
 	m_vpScenes.push_back(gameScene);
 	m_vpScenes.push_back(pauseScene);
 	m_vpScenes.push_back(creditScene);
+	m_vpScenes.push_back(testScene);
 
-	ChangeCurrentScene(mainMenu);
+	ChangeCurrentScene(testScene);
 }
 
 void SceneManager::OnUpdate()

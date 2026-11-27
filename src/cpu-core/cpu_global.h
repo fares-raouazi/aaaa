@@ -60,12 +60,15 @@ static inline float Dot3(const XMFLOAT3& a, const XMFLOAT3& b) { return a.x*b.x 
 static inline XMFLOAT3 Cross3(const XMFLOAT3& a, const XMFLOAT3& b) { return { a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x }; }
 
 bool SphereSphere(XMFLOAT3& c1, float r1, XMFLOAT3& c2, float r2);
+bool SphereAABB(XMFLOAT3& c1, float r1,cpu_aabb& aabb);
+
 bool RaySphere(cpu_ray& ray, XMFLOAT3& center, float radius, XMFLOAT3& outHit, float* pOutT = nullptr);
+
 bool RayAabb(cpu_ray& ray, cpu_aabb& box, XMFLOAT3* pOutHit = nullptr, float* outT = nullptr);
 bool RayAabb(cpu_ray& ray, cpu_aabb& box, float& outTEnter, float& outTExit);
 bool RayObb(cpu_ray& ray, cpu_obb& box, XMFLOAT3* pOutHit = nullptr, float* pOutT = nullptr);
 bool RayTriangle(cpu_ray& ray, XMFLOAT3& a, XMFLOAT3& b, XMFLOAT3& c, XMFLOAT3& outHit, float* pOutT = nullptr, XMFLOAT3* pOutBary = nullptr, bool cullBackFace = false);
-bool AabbAabb(cpu_aabb& a, cpu_aabb& b);
+bool AabbAabbInside(cpu_aabb& a, cpu_aabb& b);
 bool AabbAabbInclusive(cpu_aabb& a, cpu_aabb& b);
 bool ObbObb(cpu_obb& a, cpu_obb& b);
 

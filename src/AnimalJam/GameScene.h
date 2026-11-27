@@ -6,7 +6,7 @@ class GameScene : public Scene
 private:
 
     bool m_restart = false;
-
+    
 public:
 
     GameScene();

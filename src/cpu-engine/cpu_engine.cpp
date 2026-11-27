@@ -1,5 +1,5 @@
 #include "pch.h"
-
+#include <iostream>
 cpu_engine::cpu_engine()
 {
 	s_pEngine = this;
@@ -230,6 +230,8 @@ cpu_player* cpu_engine::CreatePlayer()
 	return m_playerManager.Create();
 }
 
+
+
 void cpu_engine::ClearManagers()
 {
 	m_entityManager.Clear();
@@ -388,7 +390,7 @@ cpu_entity* cpu_engine::HitEntity(cpu_hit& hit, cpu_ray& ray)
 		if ( cpu::RayAabb(ray, pEntity->aabb, enter, exit)==false )
 			continue;
 
-		// Si même l'entrée dans l'AABB est déjà plus loin que le meilleur hit, skip
+		// Si mÃªme l'entrÃ©e dans l'AABB est dÃ©jÃ  plus loin que le meilleur hit, skip
 		if ( enter>distResult )
 			continue;
 
@@ -475,6 +477,29 @@ void cpu_engine::Update()
 	Update_Purge();
 }
 
+void cpu_engine::FixedUpdate()
+{
+    
+    for (cpu_entity* entity1 : m_entityManager.bornList)
+    {
+        
+        entity1->CalculSpeed();
+        
+        entity1->FixedUpdate();
+        //entity1->UpdateCollider();
+        for (cpu_entity* entity2 : m_entityManager.bornList)
+        {
+            if (entity2 == entity1)
+                continue;
+            if (entity1->IsColliding(entity2))
+                entity1->ReactCollision(entity2);
+            else
+                continue;
+
+        }
+    }
+}
+
 void cpu_engine::Update_Reset()
 {
 	m_camera.transform.ResetFlags();
@@ -491,6 +516,12 @@ void cpu_engine::Update_Reset()
 
 void cpu_engine::Update_Physics()
 {
+    m_AccFixedDt += cpuTime.delta;
+    while (m_AccFixedDt >= GetFixedDeltaTime())
+    {
+        FixedUpdate();
+        m_AccFixedDt -= m_fixedDeltaTime;
+    }
 	for ( int i=0 ; i<m_entityManager.count ; i++ )
 	{
 		cpu_entity* pEntity = m_entityManager[i];
@@ -498,7 +529,14 @@ void cpu_engine::Update_Physics()
 			continue;
 
 		pEntity->lifetime += cpuTime.delta;
+        if (pEntity->gravity) {
+            float gravity = 9.81f;
+            pEntity->velocity.y -= gravity;
+        }
 	}
+
+
+    
 }
 
 void cpu_engine::Update_FSM()
