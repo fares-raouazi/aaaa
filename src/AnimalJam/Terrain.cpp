@@ -1,43 +1,62 @@
 #include "pch.h"
 #include "Terrain.h"
+#include "Wall.h"
 
-#define TERRAINWIDTHHALF 10.f
-#define TERRAINHEIGHTHALF 5.f
+#define TERRAINWIDTH 20.f
+#define TERRAINDEPTH 10.f
 
 void Terrain::Create()
 {
-    m_meshWall.CreateCube(5.f);
-    m_materialWall.color = cpu::ToColor(255, 255, 255);
-
-    for (int i = 0; i < 5; i++) {
-        m_pWalls.push_back(cpuEngine.CreateEntity());
-        m_pWalls[i]->pMesh = &m_meshWall;
-        m_pWalls[i]->pMaterial = &m_materialWall;
-    }
 
 
     // Front
-    cpu_entity* currentWall = m_pWalls[0];
-    currentWall->transform.sca.x = 2;
-    currentWall->transform.pos.z = TERRAINHEIGHTHALF * 2;
+    Wall* currentWall = new Wall;
+    currentWall->SetWallSize(TERRAINWIDTH, 1.f, 1.f);
+    currentWall->CreateWallEntity();
+
+    currentWall->SetLine({0, 0, currentWall->GetEntity()->transform.pos.z - 0.5f }, {0.f, 0.f, 1.f});
+    currentWall->GetEntity()->transform.pos.z = TERRAINDEPTH;
+    m_pWalls.push_back(currentWall);
+
 
     // Back
-    currentWall = m_pWalls[1];
-    currentWall->transform.sca.x = 2;
-    currentWall->transform.pos.z = -TERRAINHEIGHTHALF * 2;
+    currentWall = new Wall;
+    currentWall->SetWallSize(TERRAINWIDTH, 1.f, 1.f);
+    currentWall->CreateWallEntity();
+
+    currentWall->SetLine({ 0, 0, currentWall->GetEntity()->transform.pos.z + 0.5f }, { 0.f, 0.f, -1.f });
+    currentWall->GetEntity()->transform.pos.z = -TERRAINDEPTH;
+    m_pWalls.push_back(currentWall);
+
 
     // Left
-    currentWall = m_pWalls[2];
-    currentWall->transform.pos.x = TERRAINWIDTHHALF + TERRAINHEIGHTHALF;
+    currentWall = new Wall;
+    currentWall->SetWallSize(1.f, 1.f, TERRAINDEPTH);
+    currentWall->CreateWallEntity();
+
+    currentWall->SetLine({ currentWall->GetEntity()->transform.pos.x + 0.5f, 0, 0 }, { -1.f, 0.f, 0.f });
+    currentWall->GetEntity()->transform.pos.x = (TERRAINWIDTH - 1);
+    m_pWalls.push_back(currentWall);
+
 
     // Right
-    currentWall = m_pWalls[3];
-    currentWall->transform.pos.x = -TERRAINWIDTHHALF - TERRAINHEIGHTHALF;
+    currentWall = new Wall;
+    currentWall->SetWallSize(1.f, 1.f, TERRAINDEPTH);
+    currentWall->CreateWallEntity();
+
+    currentWall->SetLine({ currentWall->GetEntity()->transform.pos.x - 0.5f, 0, 0 }, { 1.f, 0.f, 0.f });
+    currentWall->GetEntity()->transform.pos.x = -(TERRAINWIDTH - 1);
+    m_pWalls.push_back(currentWall);
+
 
     // Ground
-    currentWall = m_pWalls[4];
-    currentWall->transform.sca.x = 2;
-    currentWall->transform.pos.y -= TERRAINHEIGHTHALF * 2;
+    currentWall = new Wall;
+    currentWall->SetWallSize(TERRAINWIDTH, 1.f, TERRAINDEPTH);
+    currentWall->CreateWallEntity();
+
+    currentWall->SetLine({ 0, currentWall->GetEntity()->transform.pos.y + 0.5f, 0 }, { 0.f, -1.f, 0.f });
+    currentWall->GetEntity()->transform.pos.y -= 1.f;
+    m_pWalls.push_back(currentWall);
 
 }
 
@@ -48,7 +67,7 @@ void Terrain::Update()
 void Terrain::Destroy()
 {
     for (int i = 0; i < m_pWalls.size(); i++) {
-        m_pWalls[i] = cpuEngine.Release(m_pWalls[i]);
+        //m_pWalls[i] = cpuEngine.Release(m_pWalls[i]);
     }
     m_pWalls.clear();
 }

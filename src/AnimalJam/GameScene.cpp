@@ -35,7 +35,7 @@ void GameScene::OnInitialize()
     m_obstacles.push_back(new Obstacle);
     m_obstacles[0]->Create(); 
 
-    cpuEngine.GetCamera()->transform.pos.y = 15;
+    cpuEngine.GetCamera()->transform.pos.y = 50;
     cpuEngine.GetCamera()->transform.pos.x = 0;
     cpuEngine.GetCamera()->transform.pos.z = -10;
     cpuEngine.GetCamera()->transform.LookAt(0, 0, 0);
