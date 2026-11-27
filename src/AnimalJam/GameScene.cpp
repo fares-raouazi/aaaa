@@ -114,9 +114,9 @@ void GameScene::LaunchAnimal()
     dir.x = dir.x / norm;
     dir.y = dir.y / norm;
 
-    norm *= 0.01f;
-    if (norm > 3.f)
-        norm = 3.f;
+    norm *= 0.5f;
+    if (norm > 100.f)
+        norm = 100.f;
 
     XMFLOAT3 newVelocity;
     newVelocity.x = dir.x * norm;

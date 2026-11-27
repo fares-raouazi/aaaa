@@ -13,9 +13,9 @@ void Terrain::Create()
     Wall* currentWall = new Wall;
     currentWall->SetWallSize(TERRAINWIDTH, 1.f, 1.f);
     currentWall->CreateWallEntity();
-
-    currentWall->SetLine({0, 0, currentWall->GetEntity()->transform.pos.z - 0.5f }, {0.f, 0.f, 1.f});
+    
     currentWall->GetEntity()->transform.pos.z = TERRAINDEPTH;
+    currentWall->SetLine({ 0, 0, currentWall->GetEntity()->transform.pos.z - 0.5f }, { 0.f, 0.f, -1.f });
     m_pWalls.push_back(currentWall);
 
 
@@ -24,8 +24,8 @@ void Terrain::Create()
     currentWall->SetWallSize(TERRAINWIDTH, 1.f, 1.f);
     currentWall->CreateWallEntity();
 
-    currentWall->SetLine({ 0, 0, currentWall->GetEntity()->transform.pos.z + 0.5f }, { 0.f, 0.f, -1.f });
     currentWall->GetEntity()->transform.pos.z = -TERRAINDEPTH;
+    currentWall->SetLine({ 0, 0, currentWall->GetEntity()->transform.pos.z + 0.5f }, { 0.f, 0.f, 1.f });
     m_pWalls.push_back(currentWall);
 
 
@@ -34,8 +34,8 @@ void Terrain::Create()
     currentWall->SetWallSize(1.f, 1.f, TERRAINDEPTH);
     currentWall->CreateWallEntity();
 
-    currentWall->SetLine({ currentWall->GetEntity()->transform.pos.x + 0.5f, 0, 0 }, { -1.f, 0.f, 0.f });
     currentWall->GetEntity()->transform.pos.x = (TERRAINWIDTH - 1);
+    currentWall->SetLine({ currentWall->GetEntity()->transform.pos.x + 0.5f, 0, 0 }, { -1.f, 0.f, 0.f });
     m_pWalls.push_back(currentWall);
 
 
@@ -44,8 +44,9 @@ void Terrain::Create()
     currentWall->SetWallSize(1.f, 1.f, TERRAINDEPTH);
     currentWall->CreateWallEntity();
 
-    currentWall->SetLine({ currentWall->GetEntity()->transform.pos.x - 0.5f, 0, 0 }, { 1.f, 0.f, 0.f });
+    
     currentWall->GetEntity()->transform.pos.x = -(TERRAINWIDTH - 1);
+    currentWall->SetLine({ currentWall->GetEntity()->transform.pos.x - 0.5f, 0, 0 }, { 1.f, 0.f, 0.f });
     m_pWalls.push_back(currentWall);
 
 
@@ -54,7 +55,6 @@ void Terrain::Create()
     currentWall->SetWallSize(TERRAINWIDTH, 1.f, TERRAINDEPTH);
     currentWall->CreateWallEntity();
 
-    currentWall->SetLine({ 0, currentWall->GetEntity()->transform.pos.y + 0.5f, 0 }, { 0.f, -1.f, 0.f });
     currentWall->GetEntity()->transform.pos.y -= 1.f;
     m_pWalls.push_back(currentWall);
 
