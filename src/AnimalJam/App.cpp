@@ -1,18 +1,18 @@
 #include "pch.h"
+#include "GameScene.h"
 
 App::App()
 {
-	s_pApp = this;
-	CPU_CALLBACK_START(OnStart);
-	CPU_CALLBACK_UPDATE(OnUpdate);
-	CPU_CALLBACK_EXIT(OnExit);
-	CPU_CALLBACK_RENDER(OnRender);
-
-	//m_pShip = nullptr;
+    s_pApp = this;
+    CPU_CALLBACK_START(OnStart);
+    CPU_CALLBACK_UPDATE(OnUpdate);
+    CPU_CALLBACK_EXIT(OnExit);
+    CPU_CALLBACK_RENDER(OnRender);
 }
 
 App::~App()
 {
+
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -21,30 +21,31 @@ App::~App()
 
 void App::OnStart()
 {
-	// YOUR CODE HERE
-
+    m_pSceneManager = &SceneManager::GetInstance();
+    m_pSceneManager->OnInitialize();
 }
 
 void App::OnUpdate()
 {
-	// YOUR CODE HERE
-
-	
-
-	// Quit
-	if ( cpuInput.IsBackPressed() )
-		cpuEngine.Quit();
+    m_pSceneManager->OnUpdate();
 }
 
 void App::OnExit()
 {
-	// YOUR CODE HERE
-
+    if (m_pSceneManager != nullptr)
+    {
+        m_pSceneManager->Shutdown();
+        m_pSceneManager = nullptr;
+        SceneManager::Destroy();
+    }
 }
 
 void App::OnRender(int pass)
 {
-	// YOUR CODE HERE
+}
 
-	
+void App::MyPixelShader(cpu_ps_io& io)
+{
+    // YOUR CODE HERE
+    io.color = io.p.color;
 }

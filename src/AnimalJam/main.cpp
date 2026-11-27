@@ -13,6 +13,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int cmdShow)
 //    _CrtSetBreakAlloc(623);
 //
 //#endif
-    CPU_RUN(::GetSystemMetrics(SM_CXSCREEN), ::GetSystemMetrics(SM_CYSCREEN), true);
+    CPU_RUN(::GetSystemMetrics(SM_CXSCREEN), ::GetSystemMetrics(SM_CYSCREEN), false);
 	return 0;
 }
