@@ -7,7 +7,7 @@ enum Team {
 
 class Animal
 {
-private :
+public :
     // resources
     cpu_mesh m_meshAnimal;
 
@@ -30,5 +30,6 @@ public :
     virtual void Destroy();
 
     virtual void OnHitEffect();
+    virtual void TurnFinishEffect();
 };
 
