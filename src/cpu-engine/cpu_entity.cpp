@@ -209,10 +209,11 @@ void cpu_entity::ReactCollisionBoth(cpu_entity* other)
     }
 
     float vn = velocity.x * newX + velocity.y * newY + velocity.z * newZ;
-
     if (vn < 0.0f)
     {
-        const float restitution = 0.65f;
+        float restitution = 0.65f;
+        if (std::abs(vn) <= 25)
+            restitution = 0.0f;
         float j = -(1.0f + restitution) * vn;
 
         velocity.x += newX * j;
