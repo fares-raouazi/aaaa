@@ -33,7 +33,7 @@ void GameScene::OnInitialize()
     m_animals[1]->GetEntity()->transform.pos.x = -7;
 
     m_obstacles.push_back(new Obstacle);
-    m_obstacles[0]->Create();
+    m_obstacles[0]->Create(); 
 
     cpuEngine.GetCamera()->transform.pos.y = 15;
     cpuEngine.GetCamera()->transform.pos.x = 0;
@@ -44,11 +44,15 @@ void GameScene::OnInitialize()
 
 void GameScene::OnUpdate()
 {
-    for (int i = 0; i < m_animals.size(); i++) {
-        if (IsCursorOnAnimal(m_animals[i]))
-            cpuEngine.m_groundColor = cpu::ToColor(255, 0, 0);
-        else
-            cpuEngine.m_groundColor = cpu::ToColor(24, 35, 50);
+    if (cpuInput.vi.IsKeyPressed(VK_LBUTTON)) {
+        m_pSelected = SelectAnimal();
+        if (m_pSelected != nullptr)
+            cpuEngine.GetCursor(m_cursorOnPress);
+    }
+
+    if (cpuInput.vi.IsKeyReleased(VK_LBUTTON)) {
+        LaunchAnimal();
+        m_pSelected = nullptr;
     }
 
     if (cpuInput.IsBackPressed())
@@ -84,4 +88,53 @@ bool GameScene::IsCursorOnAnimal(Animal* toCheck)
 
     return toCheck->GetEntity()->IsCollidingRay(cursorPos);
 
+}
+
+Animal* GameScene::SelectAnimal()
+{
+    for (int i = 0; i < m_animals.size(); i++) {
+        if (IsCursorOnAnimal(m_animals[i]))
+            return m_animals[i];
+    }
+
+    return nullptr;
+}
+
+void GameScene::LaunchAnimal()
+{
+    if (m_pSelected == nullptr)
+        return;
+
+    XMFLOAT2 dir = GetCursorDirVector();
+    float norm = sqrtf(powf(dir.x, 2) + powf(dir.y, 2));
+
+    if (norm <= 50.f)
+        return;
+
+    dir.x = dir.x / norm;
+    dir.y = dir.y / norm;
+
+    norm *= 0.01f;
+    if (norm > 3.f)
+        norm = 3.f;
+
+    XMFLOAT3 newVelocity;
+    newVelocity.x = dir.x * norm;
+    newVelocity.y = 0;
+    newVelocity.z = dir.y * -1* norm;
+
+    m_pSelected->GetEntity()->SetVelocity(newVelocity);    
+}
+
+XMFLOAT2 GameScene::GetCursorDirVector()
+{
+    XMFLOAT2 cursorPos;
+    cpuEngine.GetCursor(cursorPos);
+
+    XMFLOAT2 dir;
+
+    dir.x = m_cursorOnPress.x - cursorPos.x;
+    dir.y = m_cursorOnPress.y - cursorPos.y;
+
+    return dir;
 }

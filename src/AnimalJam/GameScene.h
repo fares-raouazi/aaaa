@@ -13,10 +13,11 @@ private:
 
     std::vector<Animal*> m_animals;
     std::vector<Obstacle*> m_obstacles;
-
     Terrain* m_terrain;
 
     Team m_PlayerTurn;
+    XMFLOAT2 m_cursorOnPress;
+    Animal* m_pSelected;
 
     bool m_restart = false;
     
@@ -33,4 +34,8 @@ public:
     bool GetRestart() const { return m_restart; }
 
     bool IsCursorOnAnimal(Animal* toCheck);
+    Animal* SelectAnimal();
+    void LaunchAnimal();
+    XMFLOAT2 GetCursorDirVector();
+
 };
