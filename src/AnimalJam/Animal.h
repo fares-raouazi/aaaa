@@ -30,6 +30,6 @@ public :
     virtual void Destroy();
 
     virtual void OnHitEffect();
-    virtual void TurnFinishEffect();
+    virtual void TurnFinishEffect(); 
 };
 

@@ -3,7 +3,9 @@
 
 void Animal::Create(Team _team)
 {
-    m_meshAnimal.CreateSphere(1.5f, 12, 12);
+    m_meshAnimal.LoadObj("../../res/turtle.obj");
+
+    //m_meshAnimal.CreateSphere(1.5f, 12, 12);
     XMFLOAT3 color = { 0, 0, 0 };
 
     if (_team == RED) {
@@ -34,5 +36,9 @@ void Animal::Destroy()
 }
 
 void Animal::OnHitEffect()
+{
+}
+
+void Animal::TurnFinishEffect()
 {
 }
