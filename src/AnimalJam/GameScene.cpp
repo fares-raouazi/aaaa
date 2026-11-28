@@ -2,6 +2,7 @@
 #include "GameScene.h"
 #include "PauseScene.h"
 
+#include "Turtle.h"
 #include "Animal.h"
 #include "Obstacle.h"
 #include "Terrain.h"
@@ -22,12 +23,12 @@ void GameScene::OnInitialize()
     m_terrain = new Terrain;
     m_terrain->Create();
 
-    m_animals.push_back(new Animal);
+    m_animals.push_back(std::make_unique<Turtle>());
     m_animals[0]->Create(BLUE);
     m_animals[0]->GetEntity()->transform.pos.z = 0;
     m_animals[0]->GetEntity()->transform.pos.x = 7;
 
-    m_animals.push_back(new Animal);
+    m_animals.push_back(std::make_unique<Turtle>());
     m_animals[1]->Create(RED);
     m_animals[1]->GetEntity()->transform.pos.z = 0;
     m_animals[1]->GetEntity()->transform.pos.x = -7;
@@ -73,7 +74,7 @@ void GameScene::OnExit()
 
     for (int i = 0; i < m_animals.size(); i++) {
         m_animals[i]->Destroy();
-        delete(m_animals[i]);
+        m_animals[i].reset();
     }
     m_animals.clear();
 }
@@ -93,8 +94,8 @@ bool GameScene::IsCursorOnAnimal(Animal* toCheck)
 Animal* GameScene::SelectAnimal()
 {
     for (int i = 0; i < m_animals.size(); i++) {
-        if (IsCursorOnAnimal(m_animals[i]))
-            return m_animals[i];
+        if (IsCursorOnAnimal(m_animals[i].get()))
+            return m_animals[i].get();
     }
 
     return nullptr;

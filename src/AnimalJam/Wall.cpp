@@ -11,7 +11,7 @@ void Wall::SetLine(XMFLOAT3 pos, XMFLOAT3 normal)
 
 void Wall::CreateWallEntity()
 {
-    m_wallMesh.CreateRectangle(width, height, depth, CPU_GREEN);
+    m_wallMesh.CreateRectangle(width, height, depth, color);
 
 
     m_wallMaterial.lighting = CPU_LIGHTING_GOURAUD;

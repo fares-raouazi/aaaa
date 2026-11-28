@@ -11,7 +11,7 @@ class GameScene : public Scene
 {
 private:   
 
-    std::vector<Animal*> m_animals;
+    std::vector<std::unique_ptr<Animal>> m_animals;
     std::vector<Obstacle*> m_obstacles;
     Terrain* m_terrain;
 
