@@ -1,9 +1,13 @@
 #include "pch.h"
 #include "Animal.h"
-
+#include "Obstacle.h"
+#include "Terrain.h"
+#include "Wall.h"
 void Animal::Create(Team _team)
 {
-
+    
+    m_font.Create(20);
+    m_tint = { 0.f,0.f,0.f };
     m_meshAnimal.CreateSphere(1.5f, 12, 12);
     XMFLOAT3 color = { 0, 0, 0 };
 
@@ -33,7 +37,7 @@ void Animal::Destroy()
     m_pEntity = cpuEngine.Release(m_pEntity);
 }
 
-void Animal::OnHitEffect()
+void Animal::OnHitEffect(Animal* animal)
 {
 }
 

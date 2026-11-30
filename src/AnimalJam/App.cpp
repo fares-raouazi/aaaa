@@ -42,6 +42,7 @@ void App::OnExit()
 
 void App::OnRender(int pass)
 {
+    m_pSceneManager->OnRender();
 }
 
 void App::MyPixelShader(cpu_ps_io& io)

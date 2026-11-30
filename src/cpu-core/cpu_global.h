@@ -71,6 +71,7 @@ bool RayTriangle(cpu_ray& ray, XMFLOAT3& a, XMFLOAT3& b, XMFLOAT3& c, XMFLOAT3& 
 bool AabbAabbInside(cpu_aabb& a, cpu_aabb& b);
 bool AabbAabbInclusive(cpu_aabb& a, cpu_aabb& b);
 bool ObbObb(cpu_obb& a, cpu_obb& b);
+bool WorldToScreen(const XMFLOAT3& worldPos, const XMMATRIX& view, const XMMATRIX& proj, float screenWidth, float screenHeight, XMFLOAT2& outScreenPos);
 
 XMFLOAT3 SphericalPoint(float r, float theta, float phi);
 RECT ComputeAspectFitRect(int contentW, int contentH, int winW, int winH);

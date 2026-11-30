@@ -1,0 +1,54 @@
+#include "pch.h"
+#include "Wolf.h"
+#include "Terrain.h"
+#include "Wall.h"
+void Wolf::Create(Team _team)
+{
+    m_font.Create(20);
+    m_tint = { 255.f,0.f,0.f };
+    m_meshAnimal.LoadObj("../../res/wolf.obj");
+    XMFLOAT3 color = { 0, 0, 0 };
+
+    if (_team == RED) {
+        color = cpu::ToColor(255, 0, 0);
+        m_meshAnimal.Transform(XMMatrixRotationY(XM_PI));
+    }
+    else if (_team == BLUE) {
+        color = cpu::ToColor(0, 0, 255);
+        m_meshAnimal.Transform(XMMatrixRotationY(XM_PIDIV2));
+    }
+    m_materialAnimal.color = color;
+    m_pEntity = cpuEngine.CreateEntity();
+    m_pEntity->SetTag(SPHERE);
+    m_pEntity->pMaterial = &m_materialAnimal;
+    m_pEntity->pMesh = &m_meshAnimal;
+    m_teamTag = _team;
+    m_pEntity->SetRigidBody(true);
+    m_pEntity->SetRadius(2.f);
+}
+
+void Wolf::Update()
+{
+    for (Animal* animal : m_animals)
+    {
+        if (m_pEntity->IsColliding(animal->GetEntity()) && animal != this)
+            OnHitEffect(animal);
+    }
+    for (Wall* wall : m_terrain->m_pWalls)
+    {
+        if(m_pEntity->IsColliding(wall->GetEntity()))
+            m_atk += 1;
+    }
+}
+
+void Wolf::Destroy()
+{
+}
+
+void Wolf::OnHitEffect(Animal* animal)
+{
+}
+
+void Wolf::TurnFinishEffect()
+{
+}

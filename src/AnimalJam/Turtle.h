@@ -12,7 +12,7 @@ public:
     virtual void Update() override;
     virtual void Destroy() override;
 
-    virtual void OnHitEffect() override;
+    virtual void OnHitEffect(Animal* animal) override;
     virtual void TurnFinishEffect() override;
 };
 

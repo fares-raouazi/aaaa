@@ -2,6 +2,7 @@
 #include "GameScene.h"
 #include "PauseScene.h"
 
+#include "Wolf.h"
 #include "Turtle.h"
 #include "Animal.h"
 #include "Obstacle.h"
@@ -23,12 +24,12 @@ void GameScene::OnInitialize()
     m_terrain = new Terrain;
     m_terrain->Create();
 
-    m_animals.push_back(std::make_unique<Turtle>());
+    m_animals.push_back(new Wolf());
     m_animals[0]->Create(BLUE);
     m_animals[0]->GetEntity()->transform.pos.z = 0;
     m_animals[0]->GetEntity()->transform.pos.x = 7;
 
-    m_animals.push_back(std::make_unique<Turtle>());
+    m_animals.push_back(new Turtle);
     m_animals[1]->Create(RED);
     m_animals[1]->GetEntity()->transform.pos.z = 0;
     m_animals[1]->GetEntity()->transform.pos.x = -7;
@@ -41,10 +42,21 @@ void GameScene::OnInitialize()
     cpuEngine.GetCamera()->transform.pos.z = -10;
     cpuEngine.GetCamera()->transform.LookAt(0, 0, 0);
 
+    for (Animal* animal : m_animals)
+    {
+        animal->m_animals = m_animals;
+        animal->m_obstacles = m_obstacles;
+        animal->m_terrain = m_terrain;
+    }
 }
 
 void GameScene::OnUpdate()
 {
+    for (Animal* animal : m_animals)
+    {
+        animal->GetEntity()->transform.pos.y = 0.5;
+        animal->Update();
+    }
     if (cpuInput.vi.IsKeyPressed(VK_LBUTTON)) {
         m_pSelected = SelectAnimal();
         if (m_pSelected != nullptr)
@@ -61,6 +73,34 @@ void GameScene::OnUpdate()
 	
 }
 
+void GameScene::OnRender()
+{
+    //for (Animal* animal : m_animals)
+    //{
+    //    std::string text = std::to_string(animal->m_hp) + "  |  " + std::to_string(animal->m_atk);
+
+    //    XMFLOAT3 targetPos = animal->m_pEntity->transform.pos;
+    //    targetPos.y -= 1.0f;
+
+    //    XMFLOAT2 screenPos;
+    //    if (cpu::WorldToScreen(targetPos, cpuEngine.GetCamera()->matView, cameraProjMatrix, screenWidth, screenHeight, screenPos))
+    //    {
+    //        float textCenterOffset = (text.length() * 6.0f) * 0.5f;
+
+    //        cpuDevice.DrawText(
+    //            &animal->m_font,
+    //            text.c_str(),
+    //            screenPos.x - textCenterOffset,
+    //            screenPos.y,
+    //            0,
+    //            &animal->m_tint
+    //        );
+    //    }
+    //}
+
+
+}
+
 void GameScene::OnExit()
 {
     m_terrain->Destroy();
@@ -74,10 +114,12 @@ void GameScene::OnExit()
 
     for (int i = 0; i < m_animals.size(); i++) {
         m_animals[i]->Destroy();
-        m_animals[i].reset();
     }
     m_animals.clear();
 }
+
+
+
 
 bool GameScene::IsCursorOnAnimal(Animal* toCheck)
 {
@@ -94,8 +136,8 @@ bool GameScene::IsCursorOnAnimal(Animal* toCheck)
 Animal* GameScene::SelectAnimal()
 {
     for (int i = 0; i < m_animals.size(); i++) {
-        if (IsCursorOnAnimal(m_animals[i].get()))
-            return m_animals[i].get();
+        if (IsCursorOnAnimal(m_animals[i]))
+            return m_animals[i];
     }
 
     return nullptr;

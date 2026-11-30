@@ -11,7 +11,7 @@ class GameScene : public Scene
 {
 private:   
 
-    std::vector<std::unique_ptr<Animal>> m_animals;
+    std::vector<Animal*> m_animals;
     std::vector<Obstacle*> m_obstacles;
     Terrain* m_terrain;
 
@@ -28,8 +28,9 @@ public:
 
     void OnInitialize()override;
     void OnUpdate()override;
+    void OnRender() override;
     void OnExit()override;
-
+  
     void SetRestart(bool value) { m_restart = value; }
     bool GetRestart() const { return m_restart; }
 

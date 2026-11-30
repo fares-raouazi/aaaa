@@ -4,10 +4,18 @@ enum Team {
     BLUE,
     RED
 };
-
+class Obstacle;
+class Terrain;
+class Wall;
 class Animal
 {
 public :
+
+    cpu_font m_font;
+    XMFLOAT3 m_tint;
+    std::vector<Animal*> m_animals;
+    std::vector<Obstacle*> m_obstacles;
+    Terrain* m_terrain;
     // resources
     cpu_mesh m_meshAnimal;
 
@@ -29,7 +37,7 @@ public :
     virtual void Update();
     virtual void Destroy();
 
-    virtual void OnHitEffect();
+    virtual void OnHitEffect(Animal* animal);
     virtual void TurnFinishEffect(); 
 };
 

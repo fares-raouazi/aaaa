@@ -653,6 +653,30 @@ bool ObbObb(cpu_obb& a, cpu_obb& b)
 	return true;
 }
 
+bool WorldToScreen(const XMFLOAT3& worldPos, const XMMATRIX& view, const XMMATRIX& proj, float screenWidth, float screenHeight, XMFLOAT2& outScreenPos)
+{
+    XMVECTOR posVec = XMLoadFloat3(&worldPos);
+
+    XMVECTOR projected = XMVector3Project(
+        posVec,
+        0.0f, 0.0f,
+        screenWidth, screenHeight,
+        0.0f, 1.0f,
+        proj, view, XMMatrixIdentity()
+    );
+
+    XMFLOAT3 screen3D;
+    XMStoreFloat3(&screen3D, projected);
+
+    if (screen3D.z < 0.0f || screen3D.z > 1.0f)
+        return false;
+
+    outScreenPos.x = screen3D.x;
+    outScreenPos.y = screen3D.y;
+    return true;
+}
+
+
 XMFLOAT3 SphericalPoint(float r, float theta, float phi)
 {
 	float st = sinf(theta);

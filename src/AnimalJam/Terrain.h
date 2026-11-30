@@ -4,7 +4,7 @@ class Wall;
 
 class Terrain
 {
-private :
+public :
     // entity
     std::vector<Wall*> m_pWalls;
 
