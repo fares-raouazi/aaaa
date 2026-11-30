@@ -5,7 +5,6 @@
 void Wolf::Create(Team _team)
 {
     m_font.Create(20);
-    m_tint = { 255.f,0.f,0.f };
     m_meshAnimal.LoadObj("../../res/wolf.obj");
     XMFLOAT3 color = { 0, 0, 0 };
 
@@ -24,11 +23,15 @@ void Wolf::Create(Team _team)
     m_pEntity->pMesh = &m_meshAnimal;
     m_teamTag = _team;
     m_pEntity->SetRigidBody(true);
-    m_pEntity->SetRadius(2.f);
+    m_pEntity->SetRadius(1.75f);
+    m_hp = 35;
+    m_atk = 6;
+    m_effectTimer = .2f;
 }
 
 void Wolf::Update()
 {
+    m_actualTimer += cpuTime.delta;
     for (Animal* animal : m_animals)
     {
         if (m_pEntity->IsColliding(animal->GetEntity()) && animal != this)
@@ -36,8 +39,15 @@ void Wolf::Update()
     }
     for (Wall* wall : m_terrain->m_pWalls)
     {
-        if(m_pEntity->IsColliding(wall->GetEntity()))
-            m_atk += 1;
+        
+        if (m_actualTimer >= m_effectTimer)
+        {
+            if (m_pEntity->IsColliding(wall->GetEntity()))
+            {
+                m_atk += 1;
+                m_actualTimer = 0.f;
+            }
+        }
     }
 }
 
@@ -47,6 +57,8 @@ void Wolf::Destroy()
 
 void Wolf::OnHitEffect(Animal* animal)
 {
+    if(animal->m_teamTag != m_teamTag)
+        animal->m_hp -= m_atk;
 }
 
 void Wolf::TurnFinishEffect()

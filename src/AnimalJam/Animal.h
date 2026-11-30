@@ -24,10 +24,16 @@ public :
     // entity
     cpu_entity* m_pEntity;
 
+    Team m_PlayerTurn;
     // spec
     Team m_teamTag;
     int m_hp;
+    int m_hpBase;
     int m_atk;
+    int m_atkBase;
+
+    float m_effectTimer = 0.2f;
+    float m_actualTimer = 0.f;
 
 public :
     Team GetTeam() { return m_teamTag; }

@@ -653,8 +653,10 @@ bool ObbObb(cpu_obb& a, cpu_obb& b)
 	return true;
 }
 
-bool WorldToScreen(const XMFLOAT3& worldPos, const XMMATRIX& view, const XMMATRIX& proj, float screenWidth, float screenHeight, XMFLOAT2& outScreenPos)
+bool WorldToScreen(const XMFLOAT3& worldPos,const XMFLOAT4X4& viewFloat,const XMFLOAT4X4& projFloat,float screenWidth,float screenHeight,XMFLOAT2& outScreenPos)
 {
+    XMMATRIX view = XMLoadFloat4x4(&viewFloat);
+    XMMATRIX proj = XMLoadFloat4x4(&projFloat);
     XMVECTOR posVec = XMLoadFloat3(&worldPos);
 
     XMVECTOR projected = XMVector3Project(

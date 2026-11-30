@@ -2,6 +2,7 @@
 #include "GameScene.h"
 #include "PauseScene.h"
 
+#include "Axolotl.h"
 #include "Wolf.h"
 #include "Turtle.h"
 #include "Animal.h"
@@ -21,18 +22,25 @@ GameScene::~GameScene()
 
 void GameScene::OnInitialize()
 {
+    m_animals.push_back(new Wolf());
+    m_animals[0]->Create(BLUE);
+
+    m_animals.push_back(new Turtle);
+    m_animals[1]->Create(BLUE);
+    m_animals.push_back(new Axolotl());
+    m_animals[2]->Create(BLUE);
+
+    m_animals.push_back(new Turtle);
+    m_animals[3]->Create(RED);
+    m_animals.push_back(new Wolf());
+    m_animals[4]->Create(RED);
+
+    m_animals.push_back(new Axolotl);
+    m_animals[5]->Create(RED);
+
     m_terrain = new Terrain;
     m_terrain->Create();
 
-    m_animals.push_back(new Wolf());
-    m_animals[0]->Create(BLUE);
-    m_animals[0]->GetEntity()->transform.pos.z = 0;
-    m_animals[0]->GetEntity()->transform.pos.x = 7;
-
-    m_animals.push_back(new Turtle);
-    m_animals[1]->Create(RED);
-    m_animals[1]->GetEntity()->transform.pos.z = 0;
-    m_animals[1]->GetEntity()->transform.pos.x = -7;
 
     m_obstacles.push_back(new Obstacle);
     m_obstacles[0]->Create(); 
@@ -41,6 +49,18 @@ void GameScene::OnInitialize()
     cpuEngine.GetCamera()->transform.pos.x = 0;
     cpuEngine.GetCamera()->transform.pos.z = -10;
     cpuEngine.GetCamera()->transform.LookAt(0, 0, 0);
+    m_animals[0]->GetEntity()->transform.pos.z = 5;
+    m_animals[0]->GetEntity()->transform.pos.x = 7;
+    m_animals[1]->GetEntity()->transform.pos.z = -5;
+    m_animals[1]->GetEntity()->transform.pos.x = 7;
+    m_animals[2]->GetEntity()->transform.pos.z = 0;
+    m_animals[2]->GetEntity()->transform.pos.x = 7;
+    m_animals[3]->GetEntity()->transform.pos.z = 5;
+    m_animals[3]->GetEntity()->transform.pos.x = -7;
+    m_animals[4]->GetEntity()->transform.pos.z = 0;
+    m_animals[4]->GetEntity()->transform.pos.x = -7;
+    m_animals[5]->GetEntity()->transform.pos.z = -5;
+    m_animals[5]->GetEntity()->transform.pos.x = -7;
 
     for (Animal* animal : m_animals)
     {
@@ -54,6 +74,7 @@ void GameScene::OnUpdate()
 {
     for (Animal* animal : m_animals)
     {
+        animal->m_PlayerTurn = m_PlayerTurn;
         animal->GetEntity()->transform.pos.y = 0.5;
         animal->Update();
     }
@@ -75,28 +96,30 @@ void GameScene::OnUpdate()
 
 void GameScene::OnRender()
 {
-    //for (Animal* animal : m_animals)
-    //{
-    //    std::string text = std::to_string(animal->m_hp) + "  |  " + std::to_string(animal->m_atk);
+    float screenWidth = cpuDevice.GetWidth();
+    float screenHeight = cpuDevice.GetHeight();
+    for (Animal* animal : m_animals)
+    {
+        std::string text = std::to_string(animal->m_hp) + "  |  " + std::to_string(animal->m_atk);
 
-    //    XMFLOAT3 targetPos = animal->m_pEntity->transform.pos;
-    //    targetPos.y -= 1.0f;
+        XMFLOAT3 targetPos = animal->m_pEntity->transform.pos;
+        targetPos.y -= 10.0f;
 
-    //    XMFLOAT2 screenPos;
-    //    if (cpu::WorldToScreen(targetPos, cpuEngine.GetCamera()->matView, cameraProjMatrix, screenWidth, screenHeight, screenPos))
-    //    {
-    //        float textCenterOffset = (text.length() * 6.0f) * 0.5f;
+        XMFLOAT2 screenPos;
+        if (cpu::WorldToScreen(targetPos, cpuEngine.GetCamera()->matView, cpuEngine.GetCamera()->matProj, screenWidth, screenHeight, screenPos))
+        {
+            float textCenterOffset = (text.length() * 6.0f) * 0.5f;
 
-    //        cpuDevice.DrawText(
-    //            &animal->m_font,
-    //            text.c_str(),
-    //            screenPos.x - textCenterOffset,
-    //            screenPos.y,
-    //            0,
-    //            &animal->m_tint
-    //        );
-    //    }
-    //}
+            cpuDevice.DrawText(
+                &animal->m_font,
+                text.c_str(),
+                screenPos.x - textCenterOffset,
+                screenPos.y,
+                0,
+                &animal->m_tint
+            );
+        }
+    }
 
 
 }
@@ -123,8 +146,7 @@ void GameScene::OnExit()
 
 bool GameScene::IsCursorOnAnimal(Animal* toCheck)
 {
-    if (toCheck->GetTeam() != m_PlayerTurn)
-        return false;
+   
 
     cpu_ray cursorPos;
     cpuEngine.GetCursorRay(cursorPos);
@@ -136,6 +158,8 @@ bool GameScene::IsCursorOnAnimal(Animal* toCheck)
 Animal* GameScene::SelectAnimal()
 {
     for (int i = 0; i < m_animals.size(); i++) {
+        if (m_animals[i]->GetTeam() != m_PlayerTurn)
+            continue;
         if (IsCursorOnAnimal(m_animals[i]))
             return m_animals[i];
     }
@@ -166,7 +190,12 @@ void GameScene::LaunchAnimal()
     newVelocity.y = 0;
     newVelocity.z = dir.y * -1* norm;
 
-    m_pSelected->GetEntity()->SetVelocity(newVelocity);    
+    m_pSelected->GetEntity()->SetVelocity(newVelocity);
+
+    if (m_PlayerTurn == RED)
+        m_PlayerTurn = BLUE;
+    else if (m_PlayerTurn == BLUE)
+        m_PlayerTurn = RED;
 }
 
 XMFLOAT2 GameScene::GetCursorDirVector()

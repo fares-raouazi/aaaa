@@ -6,7 +6,6 @@ void Turtle::Create(Team _team)
     m_hp = 35;
     m_atk = 2;
     m_font.Create(20);
-    m_tint = { 255.f,0.f,0.f };
     m_meshAnimal.LoadObj("../../res/turtle.obj");
     XMFLOAT3 color = { 0, 0, 0 };
 
@@ -25,11 +24,12 @@ void Turtle::Create(Team _team)
     m_pEntity->pMesh = &m_meshAnimal;
     m_teamTag = _team;
     m_pEntity->SetRigidBody(true);
-    m_pEntity->SetRadius(2.f);
+    m_pEntity->SetRadius(1.75f);
 }
 
 void Turtle::Update()
 {
+    m_actualTimer += cpuTime.delta;
     for (Animal* animal : m_animals)
     {
         if (m_pEntity->IsColliding(animal->GetEntity()) && animal != this)
@@ -45,13 +45,18 @@ void Turtle::Destroy()
 
 void Turtle::OnHitEffect(Animal* animal)
 {
-    if (animal->m_teamTag == m_teamTag)
+   
+    if(m_actualTimer >= m_effectTimer)
     {
-        animal->m_hp += m_atk;
-    }
-    if (animal->m_teamTag != m_teamTag)
-    {
-        animal->m_hp -= m_atk;
+        if (animal->m_teamTag == m_teamTag)
+        {
+            animal->m_hp += m_atk;
+        }
+        if (animal->m_teamTag != m_teamTag)
+        {
+            animal->m_hp -= m_atk;
+        }
+        m_actualTimer = 0.f;
     }
 }
 

@@ -7,7 +7,7 @@ void Animal::Create(Team _team)
 {
     
     m_font.Create(20);
-    m_tint = { 0.f,0.f,0.f };
+    m_tint = { 0.f,255.f,0.f };
     m_meshAnimal.CreateSphere(1.5f, 12, 12);
     XMFLOAT3 color = { 0, 0, 0 };
 
