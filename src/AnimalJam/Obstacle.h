@@ -16,6 +16,8 @@ public :
     virtual void Update();
     virtual void Destroy();
 
+    cpu_entity* GetEntity() { return m_pEntity; }
+
     virtual void OnCollideEffect();
 
 };

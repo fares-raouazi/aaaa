@@ -3,7 +3,7 @@
 
 void Obstacle::Create()
 {
-    m_meshObstacle.CreateCube();
+    m_meshObstacle.CreateCube(1.f);
 
     m_materialObstacle.color = cpu::ToColor(255, 255, 255);
 
@@ -12,6 +12,8 @@ void Obstacle::Create()
     m_pEntity->pMesh = &m_meshObstacle;
 
     m_pEntity->transform.pos = { 0, 0, 5 };
+    m_pEntity->SetTag(AABB);
+    m_pEntity->SetRigidBody(true);
 }
 
 void Obstacle::Update()

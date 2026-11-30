@@ -158,6 +158,7 @@ bool Vector3f::Normalize()
 
     x /= length;
     y /= length;
+    z /= length;
 
     return true;
 }

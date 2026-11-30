@@ -21,6 +21,7 @@ void Animal::Create(Team _team)
     m_pEntity->pMesh = &m_meshAnimal;
     m_teamTag = _team;
     m_pEntity->SetRadius(1.5f);
+    m_pEntity->SetRigidBody(true);
 
 }
 

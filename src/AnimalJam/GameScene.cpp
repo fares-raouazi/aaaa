@@ -25,15 +25,18 @@ void GameScene::OnInitialize()
     m_animals.push_back(new Animal);
     m_animals[0]->Create(BLUE);
     m_animals[0]->GetEntity()->transform.pos.z = 0;
+    m_animals[0]->GetEntity()->transform.pos.y = 1;
     m_animals[0]->GetEntity()->transform.pos.x = 7;
 
     m_animals.push_back(new Animal);
     m_animals[1]->Create(RED);
     m_animals[1]->GetEntity()->transform.pos.z = 0;
+    m_animals[1]->GetEntity()->transform.pos.y = 1;
     m_animals[1]->GetEntity()->transform.pos.x = -7;
 
     m_obstacles.push_back(new Obstacle);
-    m_obstacles[0]->Create(); 
+    m_obstacles[0]->Create();
+    m_obstacles[0]->GetEntity()->transform.pos.y = 1;
 
     cpuEngine.GetCamera()->transform.pos.y = 50;
     cpuEngine.GetCamera()->transform.pos.x = 0;
@@ -54,6 +57,18 @@ void GameScene::OnUpdate()
         LaunchAnimal();
         m_pSelected = nullptr;
     }
+
+    if (cpuInput.IsUp())
+        m_animals[0]->GetEntity()->transform.pos.z += 0.1;
+
+    if (cpuInput.IsDown())
+        m_animals[0]->GetEntity()->transform.pos.z -= 0.1;
+
+    if (cpuInput.IsLeft())
+        m_animals[0]->GetEntity()->transform.pos.x += 0.1;
+
+    if (cpuInput.IsRight())
+        m_animals[0]->GetEntity()->transform.pos.x -= 0.1;
 
     if (cpuInput.IsBackPressed())
         exit(1);

@@ -6,7 +6,8 @@ enum CollisionTag
     NONE,
 
     SPHERE,
-    AABB
+    AABB,
+    LINE
 
 };
 
@@ -36,7 +37,7 @@ public:
     CollisionTag collisionType;
 
     float mass;
-    bool rigidBody;
+    bool rigidBody = false;
 
 public:
 	cpu_entity();
@@ -68,18 +69,14 @@ public:
     void SetRigidBody(bool rigid) { rigidBody = rigid; }
 
     bool IsColliding(cpu_entity* other);
-
     bool IsCollidingSphere(cpu_entity* other);
-
     bool IsCollidingRay(cpu_ray ray);
-
     bool IsCollidingBoth(cpu_aabb aabb, cpu_entity* sphere);
 
     void ReactCollision(cpu_entity* other);
-
     void ReactCollisionSphere(cpu_entity* other);
-
-    void ReactCollisionBoth(cpu_entity* other);
+    void ReactCollisionSphereLine(cpu_entity* line);
+    void ReactCollisionSphereAABB(cpu_entity* AABB);
 
 	void UpdateWorld(cpu_camera* pCamera, int width, int height);
 	void Clip(cpu_camera* pCamera, int* pStats = nullptr);

@@ -20,7 +20,7 @@ void Wall::CreateWallEntity()
     m_pEntity = cpuEngine.CreateEntity();
 
     m_pEntity->SetRigidBody(true);
-    m_pEntity->SetTag(AABB);
+    m_pEntity->SetTag(LINE);
 
     m_pEntity->pMesh = &m_wallMesh;
     //m_sphereMaterial.pTexture = &m_sphereTexture;

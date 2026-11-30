@@ -56,6 +56,7 @@ void Terrain::Create()
     currentWall->CreateWallEntity();
 
     currentWall->GetEntity()->transform.pos.y -= 1.f;
+    currentWall->GetEntity()->SetRigidBody(false);
     m_pWalls.push_back(currentWall);
 
 }
