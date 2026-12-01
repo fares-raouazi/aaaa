@@ -6,7 +6,8 @@
 #include "Wolf.h"
 #include "Turtle.h"
 #include "Animal.h"
-#include "Obstacle.h"
+#include "DamageObs.h"
+#include "DestructibleObs.h"
 #include "Terrain.h"
 #include "Wall.h"
 
@@ -43,8 +44,9 @@ void GameScene::OnInitialize()
     m_terrain->Create();
 
 
-    m_obstacles.push_back(new Obstacle);
-    m_obstacles[0]->Create(); 
+    m_obstacles.push_back(new DestructibleObs);
+    m_obstacles[0]->Create();
+    m_obstacles[0]->GetEntity()->transform.pos.y = 1;
 
     cpuEngine.GetCamera()->transform.pos.y = 50;
     cpuEngine.GetCamera()->transform.pos.x = 0;
@@ -113,6 +115,20 @@ void GameScene::OnUpdate()
         if(m_played == false)
             LaunchAnimal();
         m_pSelected = nullptr;
+    }
+
+    for (int i = 0; i < m_obstacles.size(); i++) {
+        for (int j = 0; j < m_animals.size(); j++) {
+            if (m_animals[j]->GetEntity()->IsColliding(m_obstacles[i]->GetEntity()))
+                m_obstacles[i]->OnCollideEffect(m_animals[j]);
+
+            if (m_obstacles[i]->IsToDestroy()) {
+                m_obstacles[i]->Destroy();
+                m_obstacles.erase(m_obstacles.begin() + i);
+                i--;
+                break;
+            }
+        }
     }
 
     if (cpuInput.IsBackPressed())

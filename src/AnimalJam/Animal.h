@@ -45,5 +45,6 @@ public :
 
     virtual void OnHitEffect(Animal* animal);
     virtual void TurnFinishEffect(); 
+    void LooseHp(int amount);
 };
 

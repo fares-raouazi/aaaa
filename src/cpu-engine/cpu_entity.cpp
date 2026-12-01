@@ -61,13 +61,13 @@ bool cpu_entity::IsColliding(cpu_entity* other)
         {
             return IsCollidingSphere(other);
         }
-        else if (other->collisionType == AABB)
+        else if (other->collisionType == AABB || collisionType == LINE)
         {
             return IsCollidingBoth(other->aabb, this);
         }
     }
 
-    else if (collisionType == AABB)
+    else if (collisionType == AABB || collisionType == LINE)
     {
         if (other->collisionType == SPHERE)
         {
@@ -102,17 +102,27 @@ void cpu_entity::ReactCollision(cpu_entity* other)
         {
             ReactCollisionSphere(other);
         }
-        else if (other->collisionType == AABB)
+        else if (other->collisionType == LINE)
         {
-            ReactCollisionBoth(other);
+            ReactCollisionSphereLine(other);
+        }
+        else if (other->collisionType == AABB) {
+            ReactCollisionSphereAABB(other);
         }
     }
 
-    else if (collisionType == AABB)
+    else if (collisionType == LINE)
     {
         if (other->collisionType == SPHERE)
         {
-            other->ReactCollisionBoth(this);
+            other->ReactCollisionSphereLine(this);
+        }
+    }
+
+    else if (collisionType == AABB) {
+        if (other->collisionType == SPHERE)
+        {
+            other->ReactCollisionSphereAABB(this);
         }
     }
 }
@@ -150,16 +160,10 @@ void cpu_entity::ReactCollisionSphere(cpu_entity* other)
     transform.pos.x -= newX * half;
     transform.pos.y -= newY * half;
     transform.pos.z -= newZ * half;
-    sphere.center.x -= newX * half;
-    sphere.center.y -= newY * half;
-    sphere.center.z -= newZ * half;
 
     other->transform.pos.x += newX * half;
     other->transform.pos.y += newY * half;
     other->transform.pos.z += newZ * half;
-    other->sphere.center.x += newX * half;
-    other->sphere.center.y += newY * half;
-    other->sphere.center.z += newZ * half;
 
     float rvx = other->velocity.x - velocity.x;
     float rvy = other->velocity.y - velocity.y;
@@ -184,14 +188,11 @@ void cpu_entity::ReactCollisionSphere(cpu_entity* other)
     other->velocity.z += newZ * j;
 }
 
-void cpu_entity::ReactCollisionBoth(cpu_entity* other)
+void cpu_entity::ReactCollisionSphereLine(cpu_entity* line)
 {
-    if (!IsCollidingBoth(other->aabb, this))
-        return;
-
-    float newX = other->line.normal.x;
-    float newY = other->line.normal.y;
-    float newZ = other->line.normal.z;
+    float newX = line->line.normal.x;
+    float newY = line->line.normal.y;
+    float newZ = line->line.normal.z;
 
     float nLen = sqrtf(newX * newX + newY * newY + newZ * newZ);
     if (nLen < 1e-6f)
@@ -201,7 +202,7 @@ void cpu_entity::ReactCollisionBoth(cpu_entity* other)
     newY /= nLen;
     newZ /= nLen;
 
-    float d = (sphere.center.x - other->line.pos.x) * newX + (sphere.center.y - other->line.pos.y) * newY + (sphere.center.z - other->line.pos.z) * newZ;
+    float d = (sphere.center.x - line->line.pos.x) * newX + (sphere.center.y - line->line.pos.y) * newY + (sphere.center.z - line->line.pos.z) * newZ;
 
     float overlap = radius - d;
 
@@ -225,6 +226,78 @@ void cpu_entity::ReactCollisionBoth(cpu_entity* other)
         velocity.y += newY * j;
         velocity.z += newZ * j;
     }
+}
+
+void cpu_entity::ReactCollisionSphereAABB(cpu_entity* AABB)
+{
+    Vector3f normal = AABB->GetFace(sphere.center);
+
+    if(normal.x == 0 && normal.y == 0&& normal.z == 0)
+        normal = velocity.Normalized();
+
+    // overlap
+    float x = std::max(AABB->aabb.min.x, std::min(sphere.center.x, AABB->aabb.max.x));
+    float y = std::max(AABB->aabb.min.y, std::min(sphere.center.y, AABB->aabb.max.y));
+    float z = std::max(AABB->aabb.min.z, std::min(sphere.center.z, AABB->aabb.max.z));
+
+    float distance = (x - sphere.center.x) * (x - sphere.center.x) + (y - sphere.center.y) * (y - sphere.center.y) + (z - sphere.center.z) * (z - sphere.center.z);
+
+    float overlap = radius * radius - distance;
+
+    if (overlap > 0.f) {
+        transform.pos.x -= normal.x * overlap;
+        transform.pos.y -= normal.y * overlap;
+        transform.pos.z -= normal.z * overlap;
+    }   
+
+
+    // rebond
+    Vector3f vn = normal * Vector3f::Dot(velocity, normal);
+    Vector3f vt = velocity - vn;
+    velocity = (vn * -1) + vt;
+}
+
+Vector3f cpu_entity::GetFace(XMFLOAT3 otherPos)
+{
+    int trueCount = 0;
+    XMFLOAT3 pos = transform.pos;
+
+    Vector3f normal;
+
+    if (otherPos.x < pos.x - half) {
+        normal = { 1, 0, 0 };
+        trueCount++;
+    }
+
+    if (otherPos.x > pos.x + half) {
+        normal = { -1, 0, 0 };
+        trueCount++;
+    }
+
+    if (otherPos.y < pos.y - half) {
+        normal = { 0, 1, 0 };
+        trueCount++;
+    }
+
+    if (otherPos.y > pos.y + half) {
+        normal = { 0, -1, 0 };
+        trueCount++;
+    }
+
+    if (otherPos.z < pos.z - half) {
+        normal = { 0, 0, 1 };
+        trueCount++;
+    }
+
+    if (otherPos.z > pos.z + half) {
+        normal = { 0, 0, -1 };
+        trueCount++;
+    }
+
+    if (trueCount > 1)
+        normal = { 0, 0, 0 };
+
+    return normal;
 }
 
 void cpu_entity::UpdateWorld(cpu_camera* pCamera, int width, int height)

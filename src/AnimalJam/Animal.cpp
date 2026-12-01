@@ -25,6 +25,7 @@ void Animal::Create(Team _team)
     m_pEntity->pMesh = &m_meshAnimal;
     m_teamTag = _team;
     m_pEntity->SetRadius(1.5f);
+    m_pEntity->SetRigidBody(true);
 
 }
 
@@ -45,5 +46,8 @@ void Animal::OnHitEffect(Animal* animal)
 
 void Animal::TurnFinishEffect()
 {
-    
+}
+void Animal::LooseHp(int amount)
+{
+    m_hp -= amount;
 }

@@ -6,7 +6,8 @@ enum CollisionTag
     NONE,
 
     SPHERE,
-    AABB
+    AABB,
+    LINE
 
 };
 
@@ -29,6 +30,8 @@ public:
     bool visible;
     float speed = 0.0f;
     float radius;
+    float half;
+
     bool gravity = false;
     cpu_line line;
     Vector3f velocity = { 0, 0, 0 };
@@ -68,18 +71,16 @@ public:
     void SetRigidBody(bool rigid) { rigidBody = rigid; }
 
     bool IsColliding(cpu_entity* other);
-
     bool IsCollidingSphere(cpu_entity* other);
-
     bool IsCollidingRay(cpu_ray ray);
-
     bool IsCollidingBoth(cpu_aabb aabb, cpu_entity* sphere);
 
     void ReactCollision(cpu_entity* other);
-
     void ReactCollisionSphere(cpu_entity* other);
+    void ReactCollisionSphereLine(cpu_entity* line);
+    void ReactCollisionSphereAABB(cpu_entity* AABB);
 
-    void ReactCollisionBoth(cpu_entity* other);
+    Vector3f GetFace(XMFLOAT3 pos);
 
     void UpdateWorld(cpu_camera* pCamera, int width, int height);
     void Clip(cpu_camera* pCamera, int* pStats = nullptr);
