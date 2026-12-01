@@ -18,6 +18,7 @@ public:
 
 	void OnInitialize();
 	void OnUpdate();
+    void OnRender();
 
 	void ChangeCurrentScene(Scene* currentScene);
 	void Shutdown();

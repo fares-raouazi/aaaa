@@ -479,23 +479,21 @@ void cpu_engine::Update()
 
 void cpu_engine::FixedUpdate()
 {
-    
-    for (cpu_entity* entity1 : m_entityManager.bornList)
+    for (int i = 0; i < m_entityManager.count; i++)
     {
-        
+        cpu_entity* entity1 = m_entityManager[i];
+
         entity1->CalculSpeed();
-        
         entity1->FixedUpdate();
-        //entity1->UpdateCollider();
-        for (cpu_entity* entity2 : m_entityManager.bornList)
+        entity1->UpdateCollider();
+
+        for (int j = i + 1; j < m_entityManager.count; j++)
         {
-            if (entity2 == entity1)
-                continue;
+            cpu_entity* entity2 = m_entityManager[j];
+            //entity2->UpdateCollider();
+
             if (entity1->IsColliding(entity2))
                 entity1->ReactCollision(entity2);
-            else
-                continue;
-
         }
     }
 }

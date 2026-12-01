@@ -20,7 +20,9 @@ private:
     Animal* m_pSelected;
 
     bool m_restart = false;
-    
+    XMFLOAT3 m_playerTint = { 0,255,0 };
+
+    bool m_played = false;
 public:
 
     GameScene();
@@ -28,8 +30,9 @@ public:
 
     void OnInitialize()override;
     void OnUpdate()override;
+    void OnRender() override;
     void OnExit()override;
-
+  
     void SetRestart(bool value) { m_restart = value; }
     bool GetRestart() const { return m_restart; }
 
@@ -38,4 +41,5 @@ public:
     void LaunchAnimal();
     XMFLOAT2 GetCursorDirVector();
 
+    bool ChangePlayerTurn();
 };

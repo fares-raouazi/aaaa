@@ -7,11 +7,9 @@
 
 void Terrain::Create()
 {
-
-
     // Front
     Wall* currentWall = new Wall;
-    currentWall->SetWallSize(TERRAINWIDTH, 1.f, 1.f);
+    currentWall->SetWallSize(TERRAINWIDTH, 1.f, 1.f, CPU_WHITE);
     currentWall->CreateWallEntity();
     
     currentWall->GetEntity()->transform.pos.z = TERRAINDEPTH;
@@ -21,7 +19,7 @@ void Terrain::Create()
 
     // Back
     currentWall = new Wall;
-    currentWall->SetWallSize(TERRAINWIDTH, 1.f, 1.f);
+    currentWall->SetWallSize(TERRAINWIDTH, 1.f, 1.f, CPU_WHITE);
     currentWall->CreateWallEntity();
 
     currentWall->GetEntity()->transform.pos.z = -TERRAINDEPTH;
@@ -31,7 +29,7 @@ void Terrain::Create()
 
     // Left
     currentWall = new Wall;
-    currentWall->SetWallSize(1.f, 1.f, TERRAINDEPTH);
+    currentWall->SetWallSize(1.f, 1.f, TERRAINDEPTH, CPU_WHITE);
     currentWall->CreateWallEntity();
 
     currentWall->GetEntity()->transform.pos.x = (TERRAINWIDTH - 1);
@@ -41,7 +39,7 @@ void Terrain::Create()
 
     // Right
     currentWall = new Wall;
-    currentWall->SetWallSize(1.f, 1.f, TERRAINDEPTH);
+    currentWall->SetWallSize(1.f, 1.f, TERRAINDEPTH, CPU_WHITE);
     currentWall->CreateWallEntity();
 
     
@@ -52,10 +50,11 @@ void Terrain::Create()
 
     // Ground
     currentWall = new Wall;
-    currentWall->SetWallSize(TERRAINWIDTH, 1.f, TERRAINDEPTH);
+    currentWall->SetWallSize(TERRAINWIDTH, 1.f, TERRAINDEPTH, CPU_WHITE);
     currentWall->CreateWallEntity();
 
     currentWall->GetEntity()->transform.pos.y -= 1.f;
+    currentWall->GetEntity()->SetRigidBody(false);
     m_pWalls.push_back(currentWall);
 
 }
@@ -67,7 +66,8 @@ void Terrain::Update()
 void Terrain::Destroy()
 {
     for (int i = 0; i < m_pWalls.size(); i++) {
-        //m_pWalls[i] = cpuEngine.Release(m_pWalls[i]);
+        m_pWalls[i]->Destroy();
+        delete(m_pWalls[i]);
     }
     m_pWalls.clear();
 }
