@@ -30,6 +30,8 @@ void Animal::Create(Team _team)
 
 void Animal::Update()
 {
+    if (m_hp <= 0)
+        Destroy();
 }
 
 void Animal::Destroy()
@@ -43,4 +45,5 @@ void Animal::OnHitEffect(Animal* animal)
 
 void Animal::TurnFinishEffect()
 {
+    
 }

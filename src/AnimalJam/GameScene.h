@@ -20,7 +20,8 @@ private:
     Animal* m_pSelected;
 
     bool m_restart = false;
-    
+
+    bool m_played = false;
 public:
 
     GameScene();
@@ -39,4 +40,5 @@ public:
     void LaunchAnimal();
     XMFLOAT2 GetCursorDirVector();
 
+    bool ChangePlayerTurn();
 };

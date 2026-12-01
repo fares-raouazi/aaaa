@@ -12,7 +12,7 @@ public:
     cpu_entity* GetEntity() { return m_pEntity; }
 
     virtual void Create(Team _team) override;
-    void CreateClone(Team _team);
+    void CreateClone();
     virtual void Update() override;
     virtual void Destroy() override;
 

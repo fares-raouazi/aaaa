@@ -32,7 +32,7 @@ public:
     bool gravity = false;
     cpu_line line;
     Vector3f velocity = { 0, 0, 0 };
-    Vector3f previousPos = { 0, 0, 0 };
+    XMFLOAT3 previousPos = { 0, 0, 0 };
     CollisionTag collisionType;
 
     float mass;

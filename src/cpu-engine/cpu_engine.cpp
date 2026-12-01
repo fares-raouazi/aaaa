@@ -486,7 +486,7 @@ void cpu_engine::FixedUpdate()
         entity1->CalculSpeed();
         
         entity1->FixedUpdate();
-        //entity1->UpdateCollider();
+        entity1->UpdateCollider();
         for (cpu_entity* entity2 : m_entityManager.bornList)
         {
             if (entity2 == entity1)

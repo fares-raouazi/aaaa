@@ -10,11 +10,11 @@ void Wolf::Create(Team _team)
 
     if (_team == RED) {
         color = cpu::ToColor(255, 0, 0);
-        m_meshAnimal.Transform(XMMatrixRotationY(XM_PI));
+        m_meshAnimal.Transform(XMMatrixRotationY(XM_PIDIV2));
     }
     else if (_team == BLUE) {
         color = cpu::ToColor(0, 0, 255);
-        m_meshAnimal.Transform(XMMatrixRotationY(XM_PIDIV2));
+        m_meshAnimal.Transform(XMMatrixRotationY(-XM_PIDIV2));
     }
     m_materialAnimal.color = color;
     m_pEntity = cpuEngine.CreateEntity();
@@ -31,6 +31,11 @@ void Wolf::Create(Team _team)
 
 void Wolf::Update()
 {
+    if (m_hp <= 0)
+    {
+        GetEntity()->dead = true;
+        return;
+    }
     m_actualTimer += cpuTime.delta;
     for (Animal* animal : m_animals)
     {

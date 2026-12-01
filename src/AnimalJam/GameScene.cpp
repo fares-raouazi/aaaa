@@ -8,6 +8,7 @@
 #include "Animal.h"
 #include "Obstacle.h"
 #include "Terrain.h"
+#include "Wall.h"
 
 
 GameScene::GameScene()
@@ -62,8 +63,16 @@ void GameScene::OnInitialize()
     m_animals[5]->GetEntity()->transform.pos.z = -5;
     m_animals[5]->GetEntity()->transform.pos.x = -7;
 
+    m_animals[0]->GetEntity()->previousPos = m_animals[0]->GetEntity()->transform.pos;
+    m_animals[1]->GetEntity()->previousPos = m_animals[1]->GetEntity()->transform.pos;
+    m_animals[2]->GetEntity()->previousPos = m_animals[2]->GetEntity()->transform.pos;
+    m_animals[3]->GetEntity()->previousPos = m_animals[3]->GetEntity()->transform.pos;
+    m_animals[4]->GetEntity()->previousPos = m_animals[4]->GetEntity()->transform.pos;
+    m_animals[5]->GetEntity()->previousPos = m_animals[5]->GetEntity()->transform.pos;
+
     for (Animal* animal : m_animals)
     {
+        //animal->GetEntity()->UpdateCollider();
         animal->m_animals = m_animals;
         animal->m_obstacles = m_obstacles;
         animal->m_terrain = m_terrain;
@@ -72,11 +81,37 @@ void GameScene::OnInitialize()
 
 void GameScene::OnUpdate()
 {
+    if (m_PlayerTurn == RED)
+    {
+        for (Wall* walls : m_terrain->m_pWalls)
+            walls->GetEntity()->pMaterial->color = { 255,0,0 };
+    }
+    if (m_PlayerTurn == BLUE)
+    {
+        for (Wall* walls : m_terrain->m_pWalls)
+            walls->GetEntity()->pMaterial->color = { 0,0,255 };
+    }
     for (Animal* animal : m_animals)
     {
         animal->m_PlayerTurn = m_PlayerTurn;
         animal->GetEntity()->transform.pos.y = 0.5;
+        animal->GetEntity()->previousPos = animal->GetEntity()->transform.pos;
         animal->Update();
+        
+    }
+    if (m_played == true)
+    {
+        if (ChangePlayerTurn() == true)
+        {
+            if (m_PlayerTurn == RED)
+                m_PlayerTurn = BLUE;
+            else
+                m_PlayerTurn = RED;
+
+            for (Animal* animal : m_animals)
+                animal->TurnFinishEffect();
+        }
+
     }
     if (cpuInput.vi.IsKeyPressed(VK_LBUTTON)) {
         m_pSelected = SelectAnimal();
@@ -85,7 +120,8 @@ void GameScene::OnUpdate()
     }
 
     if (cpuInput.vi.IsKeyReleased(VK_LBUTTON)) {
-        LaunchAnimal();
+        if(m_played == false)
+            LaunchAnimal();
         m_pSelected = nullptr;
     }
 
@@ -192,10 +228,7 @@ void GameScene::LaunchAnimal()
 
     m_pSelected->GetEntity()->SetVelocity(newVelocity);
 
-    if (m_PlayerTurn == RED)
-        m_PlayerTurn = BLUE;
-    else if (m_PlayerTurn == BLUE)
-        m_PlayerTurn = RED;
+    m_played = true;
 }
 
 XMFLOAT2 GameScene::GetCursorDirVector()
@@ -209,4 +242,19 @@ XMFLOAT2 GameScene::GetCursorDirVector()
     dir.y = m_cursorOnPress.y - cursorPos.y;
 
     return dir;
+}
+
+bool GameScene::ChangePlayerTurn()
+{
+    for (Animal* temp : m_animals)
+    {
+        temp->GetEntity()->CalculSpeed();
+        if (temp->GetEntity()->speed < 0.8f)
+            continue;
+        else
+            return false;
+    }
+    m_played = false;
+
+    return true;
 }
