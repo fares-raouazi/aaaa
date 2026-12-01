@@ -23,6 +23,8 @@ public:
     void SetWallSize(float w, float h, float d) { width = w; height = h; depth = d; };
     void CreateWallEntity();
 
+    void Destroy();
+
 
     cpu_entity* GetEntity()const { return m_pEntity; }
 };

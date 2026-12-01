@@ -29,6 +29,8 @@ public :
     virtual void Update();
     virtual void Destroy();
 
+    void LooseHp(int amount);
+
     virtual void OnHitEffect();
 };
 

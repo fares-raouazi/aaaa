@@ -21,6 +21,7 @@ void Animal::Create(Team _team)
     m_pEntity->pMesh = &m_meshAnimal;
     m_teamTag = _team;
     m_pEntity->SetRadius(1.5f);
+    m_pEntity->SetRigidBody(true);
 
 }
 
@@ -31,6 +32,11 @@ void Animal::Update()
 void Animal::Destroy()
 {
     m_pEntity = cpuEngine.Release(m_pEntity);
+}
+
+void Animal::LooseHp(int amount)
+{
+    m_hp -= amount;
 }
 
 void Animal::OnHitEffect()
