@@ -20,6 +20,7 @@ private:
     Animal* m_pSelected;
 
     bool m_restart = false;
+    XMFLOAT3 m_playerTint = { 0,255,0 };
 
     bool m_played = false;
 public:

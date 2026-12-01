@@ -60,18 +60,6 @@ void Axolotl::Update()
         if (m_pEntity->IsColliding(animal->GetEntity()) && animal != this)
             OnHitEffect(animal);
     }
-    for (Wall* wall : m_terrain->m_pWalls)
-    {
-
-        if (m_actualTimer >= m_effectTimer)
-        {
-            if (m_pEntity->IsColliding(wall->GetEntity()))
-            {
-                m_atk += 1;
-                m_actualTimer = 0.f;
-            }
-        }
-    }
 }
 
 void Axolotl::Destroy()
@@ -80,7 +68,7 @@ void Axolotl::Destroy()
 
 void Axolotl::OnHitEffect(Animal* animal)
 {
-    if (animal->m_teamTag != m_teamTag && m_PlayerTurn != animal->m_teamTag)
+    if (animal->m_teamTag != m_teamTag)
     {
         //CreateClone();
         animal->m_hp -= m_atk;

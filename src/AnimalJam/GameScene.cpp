@@ -81,16 +81,6 @@ void GameScene::OnInitialize()
 
 void GameScene::OnUpdate()
 {
-    if (m_PlayerTurn == RED)
-    {
-        for (Wall* walls : m_terrain->m_pWalls)
-            walls->GetEntity()->pMaterial->color = { 255,0,0 };
-    }
-    if (m_PlayerTurn == BLUE)
-    {
-        for (Wall* walls : m_terrain->m_pWalls)
-            walls->GetEntity()->pMaterial->color = { 0,0,255 };
-    }
     for (Animal* animal : m_animals)
     {
         animal->m_PlayerTurn = m_PlayerTurn;
@@ -145,15 +135,24 @@ void GameScene::OnRender()
         if (cpu::WorldToScreen(targetPos, cpuEngine.GetCamera()->matView, cpuEngine.GetCamera()->matProj, screenWidth, screenHeight, screenPos))
         {
             float textCenterOffset = (text.length() * 6.0f) * 0.5f;
-
-            cpuDevice.DrawText(
-                &animal->m_font,
-                text.c_str(),
-                screenPos.x - textCenterOffset,
-                screenPos.y,
-                0,
-                &animal->m_tint
-            );
+            if (animal->m_teamTag == m_PlayerTurn)
+                cpuDevice.DrawText(
+                    &animal->m_font,
+                    text.c_str(),
+                    screenPos.x - textCenterOffset,
+                    screenPos.y,
+                    0,
+                    &m_playerTint
+                );
+            else
+                cpuDevice.DrawText(
+                    &animal->m_font,
+                    text.c_str(),
+                    screenPos.x - textCenterOffset,
+                    screenPos.y,
+                    0,
+                    &animal->m_tint
+                );
         }
     }
 
