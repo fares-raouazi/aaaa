@@ -61,7 +61,7 @@ bool cpu_entity::IsColliding(cpu_entity* other)
         {
             return IsCollidingSphere(other);
         }
-        else if (other->collisionType == AABB || collisionType == LINE)
+        else if (other->collisionType == AABB || other->collisionType == LINE)
         {
             return IsCollidingBoth(other->aabb, this);
         }

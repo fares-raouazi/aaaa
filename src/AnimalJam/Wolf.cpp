@@ -33,7 +33,7 @@ void Wolf::Update()
 {
     if (m_hp <= 0)
     {
-        GetEntity()->dead = true;
+        //Destroy();
         return;
     }
     m_actualTimer += cpuTime.delta;
@@ -54,10 +54,6 @@ void Wolf::Update()
             }
         }
     }
-}
-
-void Wolf::Destroy()
-{
 }
 
 void Wolf::OnHitEffect(Animal* animal)

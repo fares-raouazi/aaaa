@@ -44,9 +44,9 @@ void GameScene::OnInitialize()
     m_terrain->Create();
 
 
-    m_obstacles.push_back(new DestructibleObs);
-    m_obstacles[0]->Create();
-    m_obstacles[0]->GetEntity()->transform.pos.y = 1;
+    //m_obstacles.push_back(new DestructibleObs);
+    //m_obstacles[0]->Create();
+    //m_obstacles[0]->GetEntity()->transform.pos.y = 1;
 
     cpuEngine.GetCamera()->transform.pos.y = 50;
     cpuEngine.GetCamera()->transform.pos.x = 0;

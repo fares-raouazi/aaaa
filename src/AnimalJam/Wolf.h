@@ -10,7 +10,6 @@ public:
 
     virtual void Create(Team _team) override;
     virtual void Update() override;
-    virtual void Destroy() override;
 
     virtual void OnHitEffect(Animal* animal) override;
     virtual void TurnFinishEffect() override;

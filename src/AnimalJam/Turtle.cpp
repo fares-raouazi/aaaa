@@ -31,8 +31,7 @@ void Turtle::Update()
 {
     if (m_hp <= 0)
     {
-        GetEntity()->dead = true;
-        GetEntity()->active = false;
+        //Destroy();
         return;
     }
     m_actualTimer += cpuTime.delta;
@@ -45,9 +44,6 @@ void Turtle::Update()
     
 }
 
-void Turtle::Destroy()
-{
-}
 
 void Turtle::OnHitEffect(Animal* animal)
 {

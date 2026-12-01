@@ -51,7 +51,7 @@ void Axolotl::Update()
 {
     if (m_hp <= 0)
     {
-        GetEntity()->dead = true;
+        //Destroy();
         return;
     }
     m_actualTimer += cpuTime.delta;
@@ -62,9 +62,6 @@ void Axolotl::Update()
     }
 }
 
-void Axolotl::Destroy()
-{
-}
 
 void Axolotl::OnHitEffect(Animal* animal)
 {
