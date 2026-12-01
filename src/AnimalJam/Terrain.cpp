@@ -7,8 +7,6 @@
 
 void Terrain::Create()
 {
-
-
     // Front
     Wall* currentWall = new Wall;
     currentWall->SetWallSize(TERRAINWIDTH, 1.f, 1.f);
@@ -68,7 +66,8 @@ void Terrain::Update()
 void Terrain::Destroy()
 {
     for (int i = 0; i < m_pWalls.size(); i++) {
-        //m_pWalls[i] = cpuEngine.Release(m_pWalls[i]);
+        m_pWalls[i]->Destroy();
+        delete(m_pWalls[i]);
     }
     m_pWalls.clear();
 }

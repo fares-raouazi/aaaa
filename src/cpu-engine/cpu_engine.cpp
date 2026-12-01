@@ -485,10 +485,12 @@ void cpu_engine::FixedUpdate()
 
         entity1->CalculSpeed();
         entity1->FixedUpdate();
+        entity1->UpdateCollider();
 
         for (int j = i + 1; j < m_entityManager.count; j++)
         {
             cpu_entity* entity2 = m_entityManager[j];
+            //entity2->UpdateCollider();
 
             if (entity1->IsColliding(entity2))
                 entity1->ReactCollision(entity2);

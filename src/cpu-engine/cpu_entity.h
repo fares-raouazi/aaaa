@@ -30,6 +30,8 @@ public:
 	bool visible;
     float speed = 0.0f;
     float radius;
+    float half;
+
     bool gravity = false;
     cpu_line line;
     Vector3f velocity = { 0, 0, 0 };
@@ -77,6 +79,8 @@ public:
     void ReactCollisionSphere(cpu_entity* other);
     void ReactCollisionSphereLine(cpu_entity* line);
     void ReactCollisionSphereAABB(cpu_entity* AABB);
+
+    Vector3f GetFace(XMFLOAT3 pos);
 
 	void UpdateWorld(cpu_camera* pCamera, int width, int height);
 	void Clip(cpu_camera* pCamera, int* pStats = nullptr);

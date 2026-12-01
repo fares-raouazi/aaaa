@@ -161,16 +161,10 @@ void cpu_entity::ReactCollisionSphere(cpu_entity* other)
     transform.pos.x -= newX * half;
     transform.pos.y -= newY * half;
     transform.pos.z -= newZ * half;
-    sphere.center.x -= newX * half;
-    sphere.center.y -= newY * half;
-    sphere.center.z -= newZ * half;
 
     other->transform.pos.x += newX * half;
     other->transform.pos.y += newY * half;
     other->transform.pos.z += newZ * half;
-    other->sphere.center.x += newX * half;
-    other->sphere.center.y += newY * half;
-    other->sphere.center.z += newZ * half;
 
     float rvx = other->velocity.x - velocity.x;
     float rvy = other->velocity.y - velocity.y;
@@ -237,7 +231,10 @@ void cpu_entity::ReactCollisionSphereLine(cpu_entity* line)
 
 void cpu_entity::ReactCollisionSphereAABB(cpu_entity* AABB)
 {
-    Vector3f normal = velocity.Normalized();
+    Vector3f normal = AABB->GetFace(sphere.center);
+
+    if(normal.x == 0 && normal.y == 0&& normal.z == 0)
+        normal = velocity.Normalized();
 
     // overlap
     float x = std::max(AABB->aabb.min.x, std::min(sphere.center.x, AABB->aabb.max.x));
@@ -252,9 +249,6 @@ void cpu_entity::ReactCollisionSphereAABB(cpu_entity* AABB)
         transform.pos.x -= normal.x * overlap;
         transform.pos.y -= normal.y * overlap;
         transform.pos.z -= normal.z * overlap;
-        sphere.center.x -= normal.x * overlap;
-        sphere.center.y -= normal.y * overlap;
-        sphere.center.z -= normal.z * overlap;
     }   
 
 
@@ -262,6 +256,49 @@ void cpu_entity::ReactCollisionSphereAABB(cpu_entity* AABB)
     Vector3f vn = normal * Vector3f::Dot(velocity, normal);
     Vector3f vt = velocity - vn;
     velocity = (vn * -1) + vt;
+}
+
+Vector3f cpu_entity::GetFace(XMFLOAT3 otherPos)
+{
+    int trueCount = 0;
+    XMFLOAT3 pos = transform.pos;
+
+    Vector3f normal;
+
+    if (otherPos.x < pos.x - half) {
+        normal = { 1, 0, 0 };
+        trueCount++;
+    }
+
+    if (otherPos.x > pos.x + half) {
+        normal = { -1, 0, 0 };
+        trueCount++;
+    }
+
+    if (otherPos.y < pos.y - half) {
+        normal = { 0, 1, 0 };
+        trueCount++;
+    }
+
+    if (otherPos.y > pos.y + half) {
+        normal = { 0, -1, 0 };
+        trueCount++;
+    }
+
+    if (otherPos.z < pos.z - half) {
+        normal = { 0, 0, 1 };
+        trueCount++;
+    }
+
+    if (otherPos.z > pos.z + half) {
+        normal = { 0, 0, -1 };
+        trueCount++;
+    }
+
+    if (trueCount > 1)
+        normal = { 0, 0, 0 };
+
+    return normal;
 }
 
 void cpu_entity::UpdateWorld(cpu_camera* pCamera, int width, int height)

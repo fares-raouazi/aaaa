@@ -3,7 +3,8 @@
 #include "PauseScene.h"
 
 #include "Animal.h"
-#include "Obstacle.h"
+#include "DamageObs.h"
+#include "DestructibleObs.h"
 #include "Terrain.h"
 
 
@@ -34,7 +35,7 @@ void GameScene::OnInitialize()
     m_animals[1]->GetEntity()->transform.pos.y = 1;
     m_animals[1]->GetEntity()->transform.pos.x = -7;
 
-    m_obstacles.push_back(new Obstacle);
+    m_obstacles.push_back(new DestructibleObs);
     m_obstacles[0]->Create();
     m_obstacles[0]->GetEntity()->transform.pos.y = 1;
 
@@ -58,22 +59,25 @@ void GameScene::OnUpdate()
         m_pSelected = nullptr;
     }
 
-    if (cpuInput.IsUp())
-        m_animals[0]->GetEntity()->transform.pos.z += 0.1;
+    for (int i = 0; i < m_obstacles.size(); i++) {
+        for (int j = 0; j < m_animals.size(); j++) {
+            if (m_animals[j]->GetEntity()->IsColliding(m_obstacles[i]->GetEntity()))
+                m_obstacles[i]->OnCollideEffect(m_animals[j]);
 
-    if (cpuInput.IsDown())
-        m_animals[0]->GetEntity()->transform.pos.z -= 0.1;
-
-    if (cpuInput.IsLeft())
-        m_animals[0]->GetEntity()->transform.pos.x += 0.1;
-
-    if (cpuInput.IsRight())
-        m_animals[0]->GetEntity()->transform.pos.x -= 0.1;
+            if (m_obstacles[i]->IsToDestroy()) {
+                m_obstacles[i]->Destroy();
+                m_obstacles.erase(m_obstacles.begin() + i);
+                i--;
+                break;
+            }
+        }
+    }
 
     if (cpuInput.IsBackPressed())
         exit(1);
 	
 }
+
 
 void GameScene::OnExit()
 {
