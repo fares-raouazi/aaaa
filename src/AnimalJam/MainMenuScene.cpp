@@ -116,6 +116,10 @@ void MainMenuScene::OnUpdate()
     }
 }
 
+void MainMenuScene::OnRender()
+{
+}
+
 void MainMenuScene::OnExit()
 {
     if (m_pBackgroundSprite)

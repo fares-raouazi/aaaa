@@ -38,7 +38,7 @@ void cpu_entity::CalculSpeed()
 
 void cpu_entity::FixedUpdate()
 {
-
+    
 
     float fixedDt = cpuEngine.GetFixedDeltaTime();
 
@@ -55,7 +55,6 @@ bool cpu_entity::IsColliding(cpu_entity* other)
 {
     if (other->rigidBody == false || rigidBody == false)
         return false;
-
     if (collisionType == SPHERE)
     {
         if (other->collisionType == SPHERE)

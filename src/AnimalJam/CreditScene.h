@@ -18,6 +18,7 @@ public:
 
 	void OnInitialize()override;
 	void OnUpdate()override;
-	void OnExit()override;
+    void OnRender() override;
+    void OnExit()override;
 };
 

@@ -13,12 +13,11 @@ void Wall::SetLine(XMFLOAT3 pos, XMFLOAT3 normal)
 
 void Wall::CreateWallEntity()
 {
-    m_wallMesh.CreateRectangle(width, height, depth, CPU_GREEN);
+    m_wallMesh.CreateRectangle(width, height, depth, color);
 
 
     m_wallMaterial.lighting = CPU_LIGHTING_GOURAUD;
     //m_sphereMaterial.color = { 0.f,1.f,5.f };
-
     m_pEntity = cpuEngine.CreateEntity();
 
     m_pEntity->SetRigidBody(true);
