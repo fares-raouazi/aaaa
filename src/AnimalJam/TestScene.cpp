@@ -79,10 +79,6 @@ void TestScene::OnUpdate()
     }
 }
 
-void TestScene::OnRender()
-{
-}
-
 void TestScene::OnExit()
 {
 

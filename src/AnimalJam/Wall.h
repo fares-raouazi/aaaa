@@ -24,8 +24,6 @@ public:
     void SetWallSize(float w, float h, float d, XMFLOAT3 c) { width = w; height = h; depth = d; color = c; };
     void CreateWallEntity();
 
-    void Destroy();
-
 
     cpu_entity* GetEntity()const { return m_pEntity; }
 };

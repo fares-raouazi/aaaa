@@ -130,10 +130,6 @@ void PauseScene::OnUpdate()
     }
 }
 
-void PauseScene::OnRender()
-{
-}
-
 void PauseScene::OnExit()
 {
     if (m_pBackgroundSprite)

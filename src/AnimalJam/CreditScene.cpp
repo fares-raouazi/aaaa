@@ -66,10 +66,6 @@ void CreditScene::OnUpdate()
         m_buttonBack.GetSprite()->pTexture = &m_pTextureButtonBackSur;
 }
 
-void CreditScene::OnRender()
-{
-}
-
 void CreditScene::OnExit()
 {
     if (m_pBackgroundSprite)

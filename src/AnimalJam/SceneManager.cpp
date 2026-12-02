@@ -60,12 +60,6 @@ void SceneManager::OnUpdate()
 		m_pCurrentScene->OnUpdate();
 }
 
-void SceneManager::OnRender()
-{
-    if (m_pCurrentScene)
-        m_pCurrentScene->OnRender();
-}
-
 void SceneManager::ChangeCurrentScene(Scene* currentScene)
 {
 	if (m_pCurrentScene == s_pSceneManager->GetScene<PauseScene>() && currentScene == s_pSceneManager->GetScene<GameScene>() && s_pSceneManager->GetScene<GameScene>()->GetRestart() == false)

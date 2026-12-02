@@ -1,10 +1,7 @@
 #pragma once
-
-class Animal;
-
 class Obstacle
 {
-protected :
+private :
     //resource
     cpu_mesh m_meshObstacle;
 
@@ -12,17 +9,14 @@ protected :
 
     //entity
     cpu_entity* m_pEntity;
-    bool m_toDestroy = false;
+
 
 public :
     virtual void Create();
-    virtual void Update(float dt);
-    void Destroy();
+    virtual void Update();
+    virtual void Destroy();
 
-    cpu_entity* GetEntity() { return m_pEntity; }
-    bool IsToDestroy() const { return m_toDestroy; }
-    void SetToDestroy(bool toDestroy) { m_toDestroy = toDestroy; }
-
-    virtual void OnCollideEffect(Animal* collidedWith);
+    virtual void OnCollideEffect();
 
 };
+
